@@ -61,13 +61,31 @@ func (s *AttachmentService) exists(filePath string) bool {
 	return err == nil && !info.IsDir()
 }
 
-// RemoteURL OpenList 模式下返回公开直链，本地模式返回空串
-func (s *AttachmentService) RemoteURL(attachment *model.Attachment) string {
+// RemoteURL 返回 OpenList 临时签名直链；本地模式返回空串
+func (s *AttachmentService) RemoteURL(attachment *model.Attachment) (string, error) {
 	if attachment == nil || !s.OpenList.Enabled() || attachment.FilePath == "" {
-		return ""
+		return "", nil
 	}
 
-	return s.OpenList.PublicURL(attachment.FilePath)
+	info, err := s.OpenList.Get(attachment.FilePath)
+	if err != nil {
+		return "", err
+	}
+
+	if info.RawURL != "" {
+		return info.RawURL, nil
+	}
+
+	return s.OpenList.PublicURL(attachment.FilePath), nil
+}
+
+// Content 读取附件内容；在线预览需要服务端取回签名文件后按 MIME 内联输出
+func (s *AttachmentService) Content(attachment *model.Attachment, abs string) ([]byte, error) {
+	if s.OpenList.Enabled() {
+		return s.OpenList.Download(attachment.FilePath)
+	}
+
+	return os.ReadFile(abs)
 }
 
 // Absolute 把相对路径解析为绝对路径，并限制在附件根目录内
@@ -405,7 +423,11 @@ func (s *AttachmentService) ImagePaths(proposalID, attachType string) []string {
 	for _, item := range items {
 		if s.OpenList.Enabled() {
 			if item.FilePath != "" {
-				paths = append(paths, s.OpenList.PublicURL(item.FilePath))
+				if info, err := s.OpenList.Get(item.FilePath); err == nil && info.RawURL != "" {
+					paths = append(paths, info.RawURL)
+				} else {
+					paths = append(paths, s.OpenList.PublicURL(item.FilePath))
+				}
 			}
 			continue
 		}

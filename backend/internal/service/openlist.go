@@ -255,20 +255,32 @@ func (c *OpenListClient) Put(fullPath string, data []byte) error {
 	return fmt.Errorf("OpenList 鉴权失败")
 }
 
-// Exists 判断文件是否仍存在
-func (c *OpenListClient) Exists(fullPath string) bool {
-	var info struct {
-		Name  string `json:"name"`
-		IsDir bool   `json:"is_dir"`
-	}
+// OpenListFile 文件元信息；raw_url 是存储后端签发的临时直链（通常 5 分钟有效）
+type OpenListFile struct {
+	Name   string `json:"name"`
+	IsDir  bool   `json:"is_dir"`
+	RawURL string `json:"raw_url"`
+	Sign   string `json:"sign"`
+}
+
+// Get 读取文件信息，游客访问关闭时 raw_url 是唯一可用的访问地址
+func (c *OpenListClient) Get(fullPath string) (*OpenListFile, error) {
+	info := &OpenListFile{}
 
 	if err := c.jsonRequest("/api/fs/get", map[string]any{
 		"path": fullPath, "password": "",
-	}, &info); err != nil {
-		return false
+	}, info); err != nil {
+		return nil, err
 	}
 
-	return info.Name != "" && !info.IsDir
+	return info, nil
+}
+
+// Exists 判断文件是否仍存在
+func (c *OpenListClient) Exists(fullPath string) bool {
+	info, err := c.Get(fullPath)
+
+	return err == nil && info.Name != "" && !info.IsDir
 }
 
 // Remove 删除文件（按所在目录 + 文件名）
@@ -279,9 +291,18 @@ func (c *OpenListClient) Remove(fullPath string) error {
 	}, nil)
 }
 
-// Download 通过公开直链读取文件内容（导出 Excel 嵌图使用）
+// Download 读取文件内容（导出 Excel 嵌图与在线预览使用）
 func (c *OpenListClient) Download(fullPath string) ([]byte, error) {
-	res, err := c.HTTP.Get(c.PublicURL(fullPath))
+	info, err := c.Get(fullPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if info.RawURL == "" {
+		return nil, fmt.Errorf("OpenList 未返回签名直链：%s", fullPath)
+	}
+
+	res, err := c.HTTP.Get(info.RawURL)
 	if err != nil {
 		return nil, err
 	}

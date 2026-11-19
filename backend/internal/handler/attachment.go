@@ -58,7 +58,13 @@ func (h *Handler) AttachmentDownload(c *gin.Context) {
 		return
 	}
 
-	if remote := h.Attachments.RemoteURL(attachment); remote != "" {
+	remote, err := h.Attachments.RemoteURL(attachment)
+	if err != nil {
+		resp.Error(c, err)
+		return
+	}
+
+	if remote != "" {
 		c.Redirect(http.StatusFound, remote)
 		return
 	}
@@ -82,8 +88,21 @@ func (h *Handler) AttachmentPreview(c *gin.Context) {
 		return
 	}
 
-	if remote := h.Attachments.RemoteURL(attachment); remote != "" {
-		c.Redirect(http.StatusFound, remote)
+	remote, err := h.Attachments.RemoteURL(attachment)
+	if err != nil {
+		resp.Error(c, err)
+		return
+	}
+
+	if remote != "" {
+		// 签名直链带 attachment 下载头，预览由后端取回后内联输出
+		data, err := h.Attachments.Content(attachment, abs)
+		if err != nil {
+			resp.Error(c, err)
+			return
+		}
+
+		c.Data(http.StatusOK, attachment.MimeType, data)
 		return
 	}
 

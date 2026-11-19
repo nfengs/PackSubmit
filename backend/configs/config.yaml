@@ -28,7 +28,7 @@ openlist:
   public_base: "https://img.msign.cn/d"
   username: "admin"
   password: ""                   # 通过 PS_OPENLIST_PASSWORD 注入，勿提交真实密码
-  root: "/package_submit"
+  root: "/"                      # 账号 package_submit 的根即原 package_submit 目录
 
 cors:
   allow_origins: []      # 同域部署留空；跨域时列出来源，不支持 *

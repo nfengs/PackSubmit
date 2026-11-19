@@ -155,7 +155,7 @@ server {
 - 站点配置：`/root/swag/config/nginx/site-confs/package.msign.cn.conf`；修改后执行 `docker exec swag nginx -t && docker exec swag nginx -s reload`。
 - 数据库：腾讯云 CDB 远程实例，库 `pack_submit`；新 schema 由 `cmd/migrate-legacy` 从库内旧 `pf_*` 表迁移而来（104 个方案、104 个零件号、12 个用户、80 个供应商）。连接凭据只写在服务器 `.env`，**不提交到仓库**。
 - 附件：旧库有 96 条附件记录，但服务器与本地都找不到对应物理文件，迁移时已跳过；历史方案的图片需另行补齐。
-- 新附件统一写入 OpenList 根目录 `/package_submit`（按 `YYYYMM/` 分月），通过 `img.msign.cn` 直链访问；服务器 `.env` 中的 `PS_OPENLIST_*` 由运维从既有 OpenList 配置注入，应用内不保存明文。
+- 新附件统一写入 OpenList 账号 `package_submit` 的根目录（按 `YYYYMM/` 分月）；游客访问已关闭，访问必须经 PackSubmit 鉴权接口换取 OpenList 签名直链（5 分钟有效）。账号密码通过服务器 `.env` 注入，应用内不保存明文。
 
 更新流程：
 
@@ -344,7 +344,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 - 每个图片位只允许 1 张。
 - 内容 MD5 去重：只复用「物理文件仍存在」的记录；删除按 `file_path` 引用计数，最后一条引用删除时才删文件。
 - 物理目录 `backend/storage/attachments/YYYYMM/`（Web 根目录外），路径解析强制校验前缀、拒绝 `..`。
-- 配置 `openlist.base_url` 后切换到 OpenList / AList v3 存储：按 `root/YYYYMM/<ULID>.<ext>` 写入（生产根目录 `/package_submit`），新增 / 判存 / 删除都走 OpenList API；下载与预览接口鉴权后 302 跳转到 `public_base` 直链（`https://img.msign.cn/d/...`）；Excel 导出从直链读取图片。`base_url` 留空时保持本地磁盘模式，方便开发。
+- 配置 `openlist.base_url` 后切换到 OpenList / AList v3 存储：按 `root/YYYYMM/<ULID>.<ext>` 写入（生产账号 `package_submit` 的 `root=/`，其根即原 `package_submit` 目录），新增 / 判存 / 删除都走 OpenList API。游客访问关闭后不再使用 `public_base` 直链：每次下载通过 `/api/fs/get` 取 5 分钟签名 `raw_url` 并 302 跳转；预览由后端用签名链接取回内容后按 MIME 内联输出；Excel 导出同样走签名链接读取。`base_url` 留空时保持本地磁盘模式，方便开发。
 
 **5. Excel 导出**
 
@@ -393,7 +393,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 | `openlist.base_url` | OpenList API 地址，留空则用本地磁盘 | 容器内填 `http://openlist:5244` |
 | `openlist.public_base` | 文件公开直链前缀 | `https://img.msign.cn/d` |
 | `openlist.username` / `password` | OpenList 账号；密码用 `PS_OPENLIST_PASSWORD` 注入 | 勿提交仓库 |
-| `openlist.root` | OpenList 根目录 | `/package_submit` |
+| `openlist.root` | OpenList 账号内根路径 | `/`（账号已限定在 package_submit 目录） |
 | `template.pack` | 导出模板 | 相对 `backend/` 的路径 |
 | `cors.allow_origins` | 跨域白名单 | 同域部署留空，不支持 `*` |
 | `login.*` | 登录限流 | 5 次 / IP 20 次 / 锁 900 秒 |
