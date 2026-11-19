@@ -58,6 +58,11 @@ func (h *Handler) AttachmentDownload(c *gin.Context) {
 		return
 	}
 
+	if remote := h.Attachments.RemoteURL(attachment); remote != "" {
+		c.Redirect(http.StatusFound, remote)
+		return
+	}
+
 	c.Header("Content-Disposition", "attachment; filename*=UTF-8''"+url.PathEscape(attachment.FileName))
 	c.Header("Content-Type", attachment.MimeType)
 	c.File(abs)
@@ -74,6 +79,11 @@ func (h *Handler) AttachmentPreview(c *gin.Context) {
 	case "pdf", "png", "jpg", "jpeg":
 	default:
 		resp.Fail(c, resp.CodeBiz, "该文件类型不支持在线预览，请下载后查看")
+		return
+	}
+
+	if remote := h.Attachments.RemoteURL(attachment); remote != "" {
+		c.Redirect(http.StatusFound, remote)
 		return
 	}
 

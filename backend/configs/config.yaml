@@ -22,6 +22,14 @@ storage:
 template:
   pack: "templates/包装确认单-模板 20260730.xlsx"
 
+# 附件存到 OpenList / AList；base_url 为空时仍使用本地 storage/attachments
+openlist:
+  base_url: ""                   # 生产填 http://127.0.0.1:5244；通过 PS_OPENLIST_BASE_URL 注入
+  public_base: "https://img.msign.cn/d"
+  username: "admin"
+  password: ""                   # 通过 PS_OPENLIST_PASSWORD 注入，勿提交真实密码
+  root: "/package_submit"
+
 cors:
   allow_origins: []      # 同域部署留空；跨域时列出来源，不支持 *
 

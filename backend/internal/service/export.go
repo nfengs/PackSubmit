@@ -6,10 +6,13 @@ import (
 	"image"
 	_ "image/jpeg"
 	_ "image/png"
+	"io"
 	"math"
+	"net/http"
 	"os"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
@@ -176,7 +179,7 @@ func (s *ExportService) Excel(proposal *model.Proposal) ([]byte, string, error) 
 			continue
 		}
 
-		data, err := os.ReadFile(paths[0])
+		data, err := readImageSource(paths[0])
 		if err != nil {
 			continue
 		}
@@ -230,4 +233,25 @@ func safeSegment(value string) string {
 	}
 
 	return value
+}
+
+// readImageSource 兼容本地路径与 OpenList 公开直链
+func readImageSource(location string) ([]byte, error) {
+	if strings.HasPrefix(location, "https://") || strings.HasPrefix(location, "http://") {
+		client := &http.Client{Timeout: 20 * time.Second}
+
+		res, err := client.Get(location)
+		if err != nil {
+			return nil, err
+		}
+		defer res.Body.Close()
+
+		if res.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("HTTP %d", res.StatusCode)
+		}
+
+		return io.ReadAll(res.Body)
+	}
+
+	return os.ReadFile(location)
 }

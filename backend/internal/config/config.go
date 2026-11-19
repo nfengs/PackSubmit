@@ -39,6 +39,14 @@ type templateConfig struct {
 	Pack string `yaml:"pack"`
 }
 
+type OpenListConfig struct {
+	BaseURL    string `yaml:"base_url"`
+	PublicBase string `yaml:"public_base"`
+	Username   string `yaml:"username"`
+	Password   string `yaml:"password"`
+	Root       string `yaml:"root"`
+}
+
 type corsConfig struct {
 	AllowOrigins []string `yaml:"allow_origins"`
 }
@@ -59,6 +67,7 @@ type Config struct {
 	JWT        jwtConfig       `yaml:"jwt"`
 	Storage    storageConfig   `yaml:"storage"`
 	Template   templateConfig  `yaml:"template"`
+	OpenList   OpenListConfig  `yaml:"openlist"`
 	CORS       corsConfig      `yaml:"cors"`
 	Login      loginConfig     `yaml:"login"`
 	Migrations migrationConfig `yaml:"migrations"`
@@ -71,9 +80,13 @@ func defaults() *Config {
 			Host: "127.0.0.1", Port: 3306, User: "root", Password: "",
 			Name: "pack_submit", Params: "charset=utf8mb4&parseTime=True&loc=Local",
 		},
-		JWT:        jwtConfig{TTLMinutes: 120, RefreshMinutes: 20160},
-		Storage:    storageConfig{Attachments: "storage/attachments"},
-		Template:   templateConfig{Pack: "templates/包装确认单-模板 20260730.xlsx"},
+		JWT:      jwtConfig{TTLMinutes: 120, RefreshMinutes: 20160},
+		Storage:  storageConfig{Attachments: "storage/attachments"},
+		Template: templateConfig{Pack: "templates/包装确认单-模板 20260730.xlsx"},
+		OpenList: OpenListConfig{
+			PublicBase: "https://img.msign.cn/d",
+			Root:       "/package_submit",
+		},
 		Login:      loginConfig{MaxAttempts: 5, MaxIPAttempts: 20, LockSeconds: 900},
 		Migrations: migrationConfig{Dir: "migrations"},
 	}
@@ -126,6 +139,12 @@ func applyEnv(cfg *Config) {
 	setString(&cfg.Storage.Attachments, "PS_STORAGE_ATTACHMENTS")
 	setString(&cfg.Template.Pack, "PS_TEMPLATE_PACK")
 	setString(&cfg.Migrations.Dir, "PS_MIGRATIONS_DIR")
+
+	setString(&cfg.OpenList.BaseURL, "PS_OPENLIST_BASE_URL")
+	setString(&cfg.OpenList.PublicBase, "PS_OPENLIST_PUBLIC_BASE")
+	setString(&cfg.OpenList.Username, "PS_OPENLIST_USERNAME")
+	setString(&cfg.OpenList.Password, "PS_OPENLIST_PASSWORD")
+	setString(&cfg.OpenList.Root, "PS_OPENLIST_ROOT")
 
 	setInt(&cfg.Login.MaxAttempts, "PS_LOGIN_MAX_ATTEMPTS")
 	setInt(&cfg.Login.MaxIPAttempts, "PS_LOGIN_MAX_IP_ATTEMPTS")

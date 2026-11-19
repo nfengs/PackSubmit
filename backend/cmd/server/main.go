@@ -77,7 +77,8 @@ func main() {
 	)
 	limiter := service.NewLoginLimiter(cfg.Login.MaxAttempts, cfg.Login.MaxIPAttempts, cfg.Login.LockSeconds)
 
-	attachmentService := service.NewAttachmentService(db, cfg.Storage.Attachments)
+	openListClient := service.NewOpenListClient(cfg.OpenList)
+	attachmentService := service.NewAttachmentService(db, cfg.Storage.Attachments, openListClient)
 	proposalService := service.NewProposalService(db, attachmentService)
 	authService := service.NewAuthService(db, manager, limiter)
 	masterDataService := service.NewMasterDataService(db)

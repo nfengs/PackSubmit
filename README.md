@@ -16,7 +16,7 @@
 | 资料填写不全 | 提交前统一完整性校验（20 项文本、数值、尺寸、托盘、四类图片） |
 | 归档后改了什么查不到 | 变更生成独立新记录，新版本归档生效后旧版本自动置为「已作废」 |
 | 同一供应商多个账号数据割裂 | 方案归属 `supplier_id`，同供应商账号互通（方案、附件、联系人） |
-| 图片重复占空间、可被直链盗取 | 内容 MD5 去重 + 引用计数删除 + 文件放 Web 根目录外，仅鉴权接口可读 |
+| 图片重复占空间、历史附件难管理 | 内容 MD5 去重 + 引用计数删除；本地存 Web 根目录外，生产统一存 OpenList（`img.msign.cn`） |
 | 主数据改名污染历史单据 | 方案保存快照，客户/联系人改名不回写历史方案 |
 | 没有审计 | 全局审计日志 + 方案流程日志 + 主数据维护日志 |
 
@@ -155,6 +155,7 @@ server {
 - 站点配置：`/root/swag/config/nginx/site-confs/package.msign.cn.conf`；修改后执行 `docker exec swag nginx -t && docker exec swag nginx -s reload`。
 - 数据库：腾讯云 CDB 远程实例，库 `pack_submit`；新 schema 由 `cmd/migrate-legacy` 从库内旧 `pf_*` 表迁移而来（104 个方案、104 个零件号、12 个用户、80 个供应商）。连接凭据只写在服务器 `.env`，**不提交到仓库**。
 - 附件：旧库有 96 条附件记录，但服务器与本地都找不到对应物理文件，迁移时已跳过；历史方案的图片需另行补齐。
+- 新附件统一写入 OpenList 根目录 `/package_submit`（按 `YYYYMM/` 分月），通过 `img.msign.cn` 直链访问；服务器 `.env` 中的 `PS_OPENLIST_*` 由运维从既有 OpenList 配置注入，应用内不保存明文。
 
 更新流程：
 
@@ -343,6 +344,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 - 每个图片位只允许 1 张。
 - 内容 MD5 去重：只复用「物理文件仍存在」的记录；删除按 `file_path` 引用计数，最后一条引用删除时才删文件。
 - 物理目录 `backend/storage/attachments/YYYYMM/`（Web 根目录外），路径解析强制校验前缀、拒绝 `..`。
+- 配置 `openlist.base_url` 后切换到 OpenList / AList v3 存储：按 `root/YYYYMM/<ULID>.<ext>` 写入（生产根目录 `/package_submit`），新增 / 判存 / 删除都走 OpenList API；下载与预览接口鉴权后 302 跳转到 `public_base` 直链（`https://img.msign.cn/d/...`）；Excel 导出从直链读取图片。`base_url` 留空时保持本地磁盘模式，方便开发。
 
 **5. Excel 导出**
 
@@ -387,7 +389,11 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 | `jwt.secret` | 签名密钥 | 每环境独立，≥32 字节随机串 |
 | `jwt.ttl_minutes` | token 有效期 | 120 |
 | `jwt.refresh_minutes` | 刷新窗口 | 20160（14 天） |
-| `storage.attachments` | 附件根目录 | 需可写 |
+| `storage.attachments` | 本地附件根目录（OpenList 未启用时生效） | 需可写 |
+| `openlist.base_url` | OpenList API 地址，留空则用本地磁盘 | 容器内填 `http://openlist:5244` |
+| `openlist.public_base` | 文件公开直链前缀 | `https://img.msign.cn/d` |
+| `openlist.username` / `password` | OpenList 账号；密码用 `PS_OPENLIST_PASSWORD` 注入 | 勿提交仓库 |
+| `openlist.root` | OpenList 根目录 | `/package_submit` |
 | `template.pack` | 导出模板 | 相对 `backend/` 的路径 |
 | `cors.allow_origins` | 跨域白名单 | 同域部署留空，不支持 `*` |
 | `login.*` | 登录限流 | 5 次 / IP 20 次 / 锁 900 秒 |

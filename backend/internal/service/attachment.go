@@ -32,12 +32,42 @@ var allowedExt = map[string]struct{}{
 var imageExt = map[string]struct{}{"png": {}, "jpg": {}, "jpeg": {}}
 
 type AttachmentService struct {
-	DB   *gorm.DB
-	Root string
+	DB       *gorm.DB
+	Root     string
+	OpenList *OpenListClient
 }
 
-func NewAttachmentService(db *gorm.DB, root string) *AttachmentService {
-	return &AttachmentService{DB: db, Root: root}
+func NewAttachmentService(db *gorm.DB, root string, openlist *OpenListClient) *AttachmentService {
+	return &AttachmentService{DB: db, Root: root, OpenList: openlist}
+}
+
+// exists 统一判断物理文件是否仍存在（OpenList 或本地磁盘）
+func (s *AttachmentService) exists(filePath string) bool {
+	if filePath == "" {
+		return false
+	}
+
+	if s.OpenList.Enabled() {
+		return s.OpenList.Exists(filePath)
+	}
+
+	abs, err := s.Absolute(filePath)
+	if err != nil {
+		return false
+	}
+
+	info, err := os.Stat(abs)
+
+	return err == nil && !info.IsDir()
+}
+
+// RemoteURL OpenList 模式下返回公开直链，本地模式返回空串
+func (s *AttachmentService) RemoteURL(attachment *model.Attachment) string {
+	if attachment == nil || !s.OpenList.Enabled() || attachment.FilePath == "" {
+		return ""
+	}
+
+	return s.OpenList.PublicURL(attachment.FilePath)
 }
 
 // Absolute 把相对路径解析为绝对路径，并限制在附件根目录内
@@ -163,12 +193,7 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 	s.DB.Where("md5 = ?", md5Text).Order("created_at ASC").Find(&candidates)
 
 	for _, candidate := range candidates {
-		abs, err := s.Absolute(candidate.FilePath)
-		if err != nil {
-			continue
-		}
-
-		if info, err := os.Stat(abs); err == nil && !info.IsDir() {
+		if s.exists(candidate.FilePath) {
 			relativePath = candidate.FilePath
 			reused = true
 			break
@@ -177,22 +202,31 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 
 	if !reused {
 		month := time.Now().Format("200601")
-		dir := filepath.Join(s.Root, month)
-
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return nil, false, resp.New(resp.CodeServer, "创建上传目录失败")
-		}
-
 		fileName := time.Now().Format("20060102150405") + "_" + ulidx.New() + "." + ext
-		relativePath = month + "/" + fileName
 
-		abs, err := s.Absolute(relativePath)
-		if err != nil {
-			return nil, false, err
-		}
+		if s.OpenList.Enabled() {
+			relativePath = s.OpenList.JoinPath(month + "/" + fileName)
 
-		if err := os.WriteFile(abs, data, 0o644); err != nil {
-			return nil, false, resp.New(resp.CodeServer, "保存附件失败")
+			if err := s.OpenList.Put(relativePath, data); err != nil {
+				return nil, false, resp.New(resp.CodeServer, "保存附件到 OpenList 失败："+err.Error())
+			}
+		} else {
+			dir := filepath.Join(s.Root, month)
+
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return nil, false, resp.New(resp.CodeServer, "创建上传目录失败")
+			}
+
+			relativePath = month + "/" + fileName
+
+			abs, err := s.Absolute(relativePath)
+			if err != nil {
+				return nil, false, err
+			}
+
+			if err := os.WriteFile(abs, data, 0o644); err != nil {
+				return nil, false, resp.New(resp.CodeServer, "保存附件失败")
+			}
 		}
 	}
 
@@ -302,7 +336,9 @@ func (s *AttachmentService) Delete(user *model.User, id, ip string) error {
 	s.DB.Model(&model.Attachment{}).Where("file_path = ?", attachment.FilePath).Count(&refs)
 
 	if refs == 0 {
-		if abs, err := s.Absolute(attachment.FilePath); err == nil {
+		if s.OpenList.Enabled() {
+			_ = s.OpenList.Remove(attachment.FilePath)
+		} else if abs, err := s.Absolute(attachment.FilePath); err == nil {
 			_ = os.Remove(abs)
 		}
 	}
@@ -332,6 +368,14 @@ func (s *AttachmentService) Resolve(user *model.User, id string) (*model.Attachm
 		}
 	}
 
+	if s.OpenList.Enabled() {
+		if !s.exists(attachment.FilePath) {
+			return nil, "", resp.New(resp.CodeBiz, "附件文件不存在或已被清理")
+		}
+
+		return &attachment, "", nil
+	}
+
 	abs, err := s.Absolute(attachment.FilePath)
 	if err != nil {
 		return nil, "", err
@@ -359,6 +403,13 @@ func (s *AttachmentService) ImagePaths(proposalID, attachType string) []string {
 	paths := make([]string, 0, len(items))
 
 	for _, item := range items {
+		if s.OpenList.Enabled() {
+			if item.FilePath != "" {
+				paths = append(paths, s.OpenList.PublicURL(item.FilePath))
+			}
+			continue
+		}
+
 		if abs, err := s.Absolute(item.FilePath); err == nil {
 			paths = append(paths, abs)
 		}
