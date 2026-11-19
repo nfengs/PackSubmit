@@ -346,6 +346,15 @@ func deletedAt(value *time.Time) gorm.DeletedAt {
 	return gorm.DeletedAt{Time: *value, Valid: true}
 }
 
+// shortDate 兼容旧库 DATE 列被 parseTime 扫描成 RFC3339 字符串的情况
+func shortDate(value string) string {
+	if len(value) >= 10 {
+		return value[:10]
+	}
+
+	return value
+}
+
 func (m *migrator) migrateUsers() error {
 	var rows []legacyUser
 	if ok, err := m.load("user", &rows); !ok || err != nil {
@@ -573,7 +582,7 @@ func (m *migrator) migrateProposals() error {
 			SupplierName:         row.Supplier,
 			CreatedBy:            createdBy,
 			ReviewRemark:         row.ReviewRemark,
-			WriteDate:            row.WriteDate,
+			WriteDate:            shortDate(row.WriteDate),
 			ProjectModel:         row.ProjectModel,
 			PartNo:               row.PartNo,
 			PartName:             row.PartName,

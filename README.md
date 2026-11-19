@@ -147,6 +147,33 @@ server {
 > 开发环境把域名指到 Vite（`5273`）时，反向代理需透传 `Upgrade` / `Connection` 头，否则 HMR WebSocket 无法连接；接口仍由 Vite 代理转发到后端 `8090`。
 > 跨域部署（前后端不同域名）时才需要配置 `cors.allow_origins`，且不支持 `*`。
 
+### 5. 生产部署记录（package.msign.cn）
+
+- 服务器：`81.70.46.191`（x86_64），用 SSH 密钥以 root 登录；SWAG 容器占用 80/443，通配符证书覆盖 `package.msign.cn`。
+- 应用目录：`/opt/packsubmit`，包含 `packsubmit` 二进制、`configs/`、`templates/`、`migrations/`、`dist/`、`storage/`、`Dockerfile`、`docker-compose.server.yml`、`.env`（权限 600）。
+- 容器：`packsubmit`（Alpine + 静态二进制），只把 `8090` 绑到 `127.0.0.1`，并接入 `swag-net`；SWAG 按容器名反代。
+- 站点配置：`/root/swag/config/nginx/site-confs/package.msign.cn.conf`；修改后执行 `docker exec swag nginx -t && docker exec swag nginx -s reload`。
+- 数据库：腾讯云 CDB 远程实例，库 `pack_submit`；新 schema 由 `cmd/migrate-legacy` 从库内旧 `pf_*` 表迁移而来（104 个方案、104 个零件号、12 个用户、80 个供应商）。连接凭据只写在服务器 `.env`，**不提交到仓库**。
+- 附件：旧库有 96 条附件记录，但服务器与本地都找不到对应物理文件，迁移时已跳过；历史方案的图片需另行补齐。
+
+更新流程：
+
+```bash
+cd frontend && npm run build
+cd ../backend && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /tmp/packsubmit-deploy/packsubmit ./cmd/server
+# 把新的 dist/ 与 packsubmit 上传到 /opt/packsubmit 后：
+ssh root@<server> 'cd /opt/packsubmit && docker compose -f docker-compose.server.yml up -d --build'
+```
+
+验证入口：
+
+```bash
+curl https://package.msign.cn/api/v1/health     # 返回 code=0、version
+curl -I https://package.msign.cn/               # 200 text/html，首页由 Go 托管
+```
+
+线上管理员账号沿用旧库账号，**不是演示密码 `admin123`**；如需重置，请在服务器侧操作并妥善保管。
+
 ### 演示账号
 
 | 账号 | 密码 | 角色 |
