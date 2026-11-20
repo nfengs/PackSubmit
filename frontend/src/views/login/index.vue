@@ -72,11 +72,6 @@ async function submit() {
             登 录
           </el-button>
         </el-form>
-
-        <div class="demo">
-          演示账号：<code>admin / admin123</code> · <code>reviewer / reviewer123</code> ·
-          <code>submitter / submitter123</code>
-        </div>
       </div>
     </div>
   </div>
@@ -158,20 +153,6 @@ async function submit() {
 .submit {
   width: 100%;
   margin-top: 8px;
-}
-
-.demo {
-  margin-top: 22px;
-  font-size: 12px;
-  color: #90a0b5;
-  line-height: 1.8;
-}
-
-.demo code {
-  background: #f2f5fa;
-  padding: 1px 5px;
-  border-radius: 4px;
-  color: #4a5b73;
 }
 
 @media (max-width: 860px) {
