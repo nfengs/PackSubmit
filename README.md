@@ -351,6 +351,8 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 
 以 `backend/templates/包装确认单-模板 20260730.xlsx` 为唯一版式来源：清空数据单元格 → 写入文本/数值 → 勾选材料与是否返回 → 按锚点（`DK6`/`E26`/`AR26`/`H40`）嵌入四类图片（等比缩放、每类取最早上传的一张）→ 保留模板样式与合并单元格。
 
+**只清除上述四个示例图片位**，模板中的其它图片（左上角 C2 的公司 logo）必须保留；另可通过 `PS_TEMPLATE_LOGO` 指定额外 logo 文件，导出时插入 A1（留空则不插入）。生产环境若未部署该修复，导出的 xlsx 会丢失 logo。
+
 **6. 审计**
 
 所有写操作走 `service.Record`，记录操作人、IP、动作、状态前后值、版本、内容；查看/导出也写审计。方案详情里的「评审日志」过滤掉上传/删除附件、查看、导出等干扰项。
@@ -396,6 +398,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 | `openlist.username` / `password` | OpenList 账号；密码用 `PS_OPENLIST_PASSWORD` 注入 | 勿提交仓库 |
 | `openlist.root` | OpenList 账号内根路径 | `/`（账号已限定在 package_submit 目录） |
 | `template.pack` | 导出模板 | 相对 `backend/` 的路径 |
+| `template.logo` | 可选 logo 图片，导出时插入 A1 | 通过 `PS_TEMPLATE_LOGO` 注入 |
 | `cors.allow_origins` | 跨域白名单 | 同域部署留空，不支持 `*` |
 | `login.*` | 登录限流 | 5 次 / IP 20 次 / 锁 900 秒 |
 | `migrations.dir` | 迁移目录 | `migrations` |

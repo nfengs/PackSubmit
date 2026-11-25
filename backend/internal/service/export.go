@@ -10,6 +10,7 @@ import (
 	"math"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
@@ -46,16 +47,27 @@ var imageSlots = []struct {
 	{"H40", model.AttachPackaging, 520, 230},
 }
 
+func isImageSlot(cell string) bool {
+	for _, slot := range imageSlots {
+		if slot.Anchor == cell {
+			return true
+		}
+	}
+
+	return false
+}
+
 var illegalFileName = regexp.MustCompile(`[\\/:*?"<>|\r\n\t]+`)
 
 type ExportService struct {
 	DB           *gorm.DB
 	Attachments  *AttachmentService
 	TemplatePath string
+	LogoPath     string
 }
 
-func NewExportService(db *gorm.DB, attachments *AttachmentService, templatePath string) *ExportService {
-	return &ExportService{DB: db, Attachments: attachments, TemplatePath: templatePath}
+func NewExportService(db *gorm.DB, attachments *AttachmentService, templatePath, logoPath string) *ExportService {
+	return &ExportService{DB: db, Attachments: attachments, TemplatePath: templatePath, LogoPath: logoPath}
 }
 
 // Excel 按包装确认单模板生成 xlsx，返回文件字节与建议文件名
@@ -82,12 +94,33 @@ func (s *ExportService) Excel(proposal *model.Proposal) ([]byte, string, error) 
 		_ = book.SetCellValue(sheet, cell, "")
 	}
 
-	// 移除模板示例图片（保留 C2 的 logo）
+	// 只清除四个示例图片位；模板里的 logo 等其它图片必须保留
 	if cells, err := book.GetPictureCells(sheet); err == nil {
 		for _, cell := range cells {
-			if cell != "C2" {
+			if isImageSlot(cell) {
 				_ = book.DeletePicture(sheet, cell)
 			}
+		}
+	}
+
+	// 配置 logo 文件时，插入到左上角
+	if logoPath := strings.TrimSpace(s.LogoPath); logoPath != "" {
+		if data, err := os.ReadFile(logoPath); err == nil {
+			ext := strings.ToLower(filepath.Ext(logoPath))
+			if ext == "" {
+				ext = ".png"
+			}
+
+			_ = book.AddPictureFromBytes(sheet, "A1", &excelize.Picture{
+				Extension: ext,
+				File:      data,
+				Format: &excelize.GraphicOptions{
+					ScaleX:  0.5,
+					ScaleY:  0.5,
+					OffsetX: 8,
+					OffsetY: 8,
+				},
+			})
 		}
 	}
 

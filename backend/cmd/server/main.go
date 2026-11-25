@@ -83,7 +83,7 @@ func main() {
 	authService := service.NewAuthService(db, manager, limiter)
 	masterDataService := service.NewMasterDataService(db)
 	contactService := service.NewContactService(db)
-	exportService := service.NewExportService(db, attachmentService, cfg.Template.Pack)
+	exportService := service.NewExportService(db, attachmentService, cfg.Template.Pack, cfg.Template.Logo)
 	adminService := service.NewAdminService(db, proposalService)
 
 	h := handler.New(db, authService, proposalService, attachmentService, masterDataService,

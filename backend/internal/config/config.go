@@ -37,6 +37,7 @@ type storageConfig struct {
 
 type templateConfig struct {
 	Pack string `yaml:"pack"`
+	Logo string `yaml:"logo"`
 }
 
 type OpenListConfig struct {
@@ -138,6 +139,7 @@ func applyEnv(cfg *Config) {
 
 	setString(&cfg.Storage.Attachments, "PS_STORAGE_ATTACHMENTS")
 	setString(&cfg.Template.Pack, "PS_TEMPLATE_PACK")
+	setString(&cfg.Template.Logo, "PS_TEMPLATE_LOGO")
 	setString(&cfg.Migrations.Dir, "PS_MIGRATIONS_DIR")
 
 	setString(&cfg.OpenList.BaseURL, "PS_OPENLIST_BASE_URL")
