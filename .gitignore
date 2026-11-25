@@ -18,3 +18,6 @@ Thumbs.db
 
 # 历史附件（旧 PHP 版本遗留，仅本地保留）
 /storage/attachments
+
+# Excel / Office 临时锁文件
+~$*
