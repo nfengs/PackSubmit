@@ -189,7 +189,6 @@ async function exportExcel() {
         <h3 class="section-title">包装信息</h3>
         <el-descriptions :column="3" border size="small">
           <el-descriptions-item label="规格尺寸">{{ data.spec || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="包装数量">{{ data.quantity }}</el-descriptions-item>
           <el-descriptions-item label="产品净重(kg)">{{ numberText(data.part_weight) }}</el-descriptions-item>
           <el-descriptions-item label="产品外形尺寸">
             {{ numberText(data.part_size_l) }} * {{ numberText(data.part_size_w) }} * {{ numberText(data.part_size_h) }} mm

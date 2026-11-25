@@ -488,7 +488,7 @@ func (s *ProposalService) assertSubmitReady(p *model.Proposal) error {
 
 	positive := map[string]float64{
 		"产品净重": p.PartWeight, "存放数量": float64(p.PackingQty),
-		"包装数量": float64(p.Quantity), "毛重": p.GrossWeight,
+		"毛重": p.GrossWeight,
 	}
 
 	for label, value := range positive {
@@ -734,7 +734,6 @@ func (s *ProposalService) applyInput(tx *gorm.DB, p *model.Proposal, input *dto.
 	p.SupplierFax = strings.TrimSpace(input.SupplierFax)
 
 	p.PartMaterial = strings.TrimSpace(input.PartMaterial)
-	p.Quantity = input.Quantity
 	p.PackBoxNo = strings.TrimSpace(input.PackBoxNo)
 	p.PackMaterial = strings.TrimSpace(input.PackMaterial)
 	p.PartWeight = input.PartWeight

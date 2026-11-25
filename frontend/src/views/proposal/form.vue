@@ -56,7 +56,6 @@ const form = reactive({
   dunnage_returnable: null,
   with_pallet: null,
   packing_qty: 0,
-  quantity: 0,
   packaging_instruction: '',
   description: '',
   pallet_size_l: 0,
@@ -73,6 +72,10 @@ const palletPartsQty = computed(() => {
   if (form.with_pallet !== 1) return 0;
   return (Number(form.pallet_layer_qty) || 0) * (Number(form.pallet_layer_count) || 0) * (Number(form.packing_qty) || 0);
 });
+
+const palletBoxQty = computed(
+  () => (Number(form.pallet_layer_qty) || 0) * (Number(form.pallet_layer_count) || 0),
+);
 
 function attachmentOf(type) {
   return attachments.value.find((item) => item.attach_type === type) || null;
@@ -182,7 +185,6 @@ function payload() {
     dunnage_returnable: form.dunnage_returnable,
     with_pallet: form.with_pallet,
     packing_qty: Number(form.packing_qty) || 0,
-    quantity: Number(form.quantity) || 0,
     packaging_instruction: form.packaging_instruction,
     description: form.description,
     pallet_size_l: Number(form.pallet_size_l) || 0,
@@ -257,7 +259,6 @@ async function applyCopy(row) {
     dunnage_returnable: source.dunnage_returnable,
     with_pallet: source.with_pallet,
     packing_qty: source.packing_qty,
-    quantity: source.quantity,
     packaging_instruction: source.packaging_instruction,
     description: source.description,
     pallet_size_l: source.pallet_size_l,
@@ -295,7 +296,7 @@ function onImageRemoved(attachment) {
       </div>
 
       <el-alert type="info" :closable="false" show-icon style="margin-bottom: 14px"
-        title="包装数量需由用户自行填写；规格尺寸（由包装箱外尺寸计算）、每托盘零件数量与填写日期由系统自动计算。" />
+        title="规格尺寸（由包装箱外尺寸计算）、每托盘箱数/零件数量与填写日期由系统自动计算，无需手工填写。" />
 
       <h3 class="section-title">基本信息</h3>
       <el-form label-width="112px" label-position="right">
@@ -371,9 +372,6 @@ function onImageRemoved(attachment) {
 
         <h3 class="section-title">包装信息</h3>
         <div class="form-grid">
-          <el-form-item label="包装数量">
-            <el-input-number v-model="form.quantity" :min="0" :precision="0" style="width: 100%" />
-          </el-form-item>
           <el-form-item label="产品净重(kg)">
             <el-input-number v-model="form.part_weight" :min="0" :precision="3" :step="0.1" style="width: 100%" />
           </el-form-item>
@@ -450,6 +448,9 @@ function onImageRemoved(attachment) {
             </el-form-item>
             <el-form-item label="堆码层数">
               <el-input-number v-model="form.pallet_layer_count" :min="0" :precision="0" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="每托盘包装箱数量">
+              <el-input :model-value="String(palletBoxQty)" disabled />
             </el-form-item>
             <el-form-item label="每托盘零件数量">
               <el-input :model-value="String(palletPartsQty)" disabled />
