@@ -85,7 +85,8 @@ func defaults() *Config {
 		Storage: storageConfig{Attachments: "storage/attachments"},
 		Template: templateConfig{
 			Pack: "templates/包装确认单-模板 20260730.xlsx",
-			Logo: "templates/logo.png",
+			// logo 默认留空：以模板内已有的 logo 为准，仅特殊场景才额外指定
+			Logo: "",
 		},
 		OpenList: OpenListConfig{
 			PublicBase: "https://img.msign.cn/d",

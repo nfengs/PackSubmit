@@ -21,7 +21,7 @@ storage:
 
 template:
   pack: "templates/包装确认单-模板 20260730.xlsx"
-  logo: "templates/logo.png"     # 导出时插入左上角的公司 logo；可通过 PS_TEMPLATE_LOGO 覆盖
+  logo: ""                       # 默认以模板内 logo 为准；仅需额外插入时再指定文件
 
 # 附件存到 OpenList / AList；base_url 为空时仍使用本地 storage/attachments
 openlist:
