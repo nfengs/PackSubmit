@@ -81,9 +81,12 @@ func defaults() *Config {
 			Host: "127.0.0.1", Port: 3306, User: "root", Password: "",
 			Name: "pack_submit", Params: "charset=utf8mb4&parseTime=True&loc=Local",
 		},
-		JWT:      jwtConfig{TTLMinutes: 120, RefreshMinutes: 20160},
-		Storage:  storageConfig{Attachments: "storage/attachments"},
-		Template: templateConfig{Pack: "templates/包装确认单-模板 20260730.xlsx"},
+		JWT:     jwtConfig{TTLMinutes: 120, RefreshMinutes: 20160},
+		Storage: storageConfig{Attachments: "storage/attachments"},
+		Template: templateConfig{
+			Pack: "templates/包装确认单-模板 20260730.xlsx",
+			Logo: "templates/logo.png",
+		},
 		OpenList: OpenListConfig{
 			PublicBase: "https://img.msign.cn/d",
 			Root:       "/package_submit",
