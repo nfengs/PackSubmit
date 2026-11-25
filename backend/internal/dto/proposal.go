@@ -23,8 +23,7 @@ type ProposalFields struct {
 	PartName     string `json:"part_name" binding:"max=200"`
 	PartMaterial string `json:"part_material" binding:"max=100"`
 
-	// 规格尺寸由用户自行填写，格式为 长*宽*高mm；后端不再派生
-	Spec string `json:"spec" binding:"max=255"`
+	// 规格尺寸由后端按包装箱外尺寸派生（长*宽*高mm），不接受前端传值
 
 	// 包装数量由用户自行填写，后端不再从存放数量派生
 	Quantity int `json:"quantity" binding:"gte=0"`

@@ -9,7 +9,6 @@ import { getCustomers, getParts } from '@/api/masterdata';
 import ImageUploader from './ImageUploader.vue';
 import { useUserStore } from '@/store/user';
 import { IMAGE_SLOTS, PACK_MATERIAL_OPTIONS } from '@/utils/constants';
-import { numberText } from '@/utils/format';
 
 const route = useRoute();
 const router = useRouter();
@@ -45,9 +44,6 @@ const form = reactive({
   part_material: '',
   pack_box_no: '',
   pack_material: '',
-  spec_l: 0,
-  spec_w: 0,
-  spec_h: 0,
   part_weight: 0,
   part_size_l: 0,
   part_size_w: 0,
@@ -73,18 +69,6 @@ const form = reactive({
 const canEdit = computed(() => detail.value?.permissions?.edit !== false);
 const partLocked = computed(() => !userStore.isAdmin);
 
-// 规格尺寸可手工编辑：解析/拼装 长*宽*高mm
-function parseSpec(spec, fallback = { l: 0, w: 0, h: 0 }) {
-  const match = String(spec || '').match(/^(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)mm$/);
-
-  if (!match) return fallback;
-
-  return { l: Number(match[1]), w: Number(match[2]), h: Number(match[3]) };
-}
-
-const specText = computed(
-  () => `${numberText(form.spec_l)}*${numberText(form.spec_w)}*${numberText(form.spec_h)}mm`,
-);
 const palletPartsQty = computed(() => {
   if (form.with_pallet !== 1) return 0;
   return (Number(form.pallet_layer_qty) || 0) * (Number(form.pallet_layer_count) || 0) * (Number(form.packing_qty) || 0);
@@ -107,15 +91,6 @@ async function load() {
         form[key] = data[key];
       }
     });
-
-    const dims = parseSpec(data.spec, {
-      l: form.box_size_l,
-      w: form.box_size_w,
-      h: form.box_size_h,
-    });
-    form.spec_l = dims.l;
-    form.spec_w = dims.w;
-    form.spec_h = dims.h;
 
     customers.value = (await getCustomers()) || [];
 
@@ -195,7 +170,6 @@ function payload() {
     part_material: form.part_material,
     pack_box_no: form.pack_box_no,
     pack_material: form.pack_material,
-    spec: specText.value,
     part_weight: Number(form.part_weight) || 0,
     part_size_l: Number(form.part_size_l) || 0,
     part_size_w: Number(form.part_size_w) || 0,
@@ -293,15 +267,6 @@ async function applyCopy(row) {
     pallet_layer_count: source.pallet_layer_count,
   });
 
-  const copiedDims = parseSpec(source.spec, {
-    l: source.box_size_l,
-    w: source.box_size_w,
-    h: source.box_size_h,
-  });
-  form.spec_l = copiedDims.l;
-  form.spec_w = copiedDims.w;
-  form.spec_h = copiedDims.h;
-
   copyVisible.value = false;
   ElMessage.success('已套用所选方案的包装信息');
 }
@@ -330,7 +295,7 @@ function onImageRemoved(attachment) {
       </div>
 
       <el-alert type="info" :closable="false" show-icon style="margin-bottom: 14px"
-        title="规格尺寸与包装数量需由用户自行填写；每托盘零件数量与填写日期由系统自动计算，无需手工填写。" />
+        title="包装数量需由用户自行填写；规格尺寸（由包装箱外尺寸计算）、每托盘零件数量与填写日期由系统自动计算。" />
 
       <h3 class="section-title">基本信息</h3>
       <el-form label-width="112px" label-position="right">
@@ -406,16 +371,6 @@ function onImageRemoved(attachment) {
 
         <h3 class="section-title">包装信息</h3>
         <div class="form-grid">
-          <el-form-item label="规格尺寸" class="dimension-item">
-            <div class="spec-inputs">
-              <el-input-number v-model="form.spec_l" :min="0" :precision="0" />
-              <span class="spec-sep">×</span>
-              <el-input-number v-model="form.spec_w" :min="0" :precision="0" />
-              <span class="spec-sep">×</span>
-              <el-input-number v-model="form.spec_h" :min="0" :precision="0" />
-              <span class="spec-unit">mm</span>
-            </div>
-          </el-form-item>
           <el-form-item label="包装数量">
             <el-input-number v-model="form.quantity" :min="0" :precision="0" style="width: 100%" />
           </el-form-item>
