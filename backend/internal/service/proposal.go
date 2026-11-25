@@ -3,6 +3,7 @@ package service
 import (
 	"fmt"
 	"math"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -425,7 +426,13 @@ func (s *ProposalService) HasActiveChange(sourceID string) bool {
 // 字段派生与完整性校验
 // ------------------------------------------------------------------
 
+var specPattern = regexp.MustCompile(`^[0-9]+\*[0-9]+\*[0-9]+mm$`)
+
 func (s *ProposalService) derive(input *dto.ProposalFields) error {
+	if spec := strings.TrimSpace(input.Spec); spec != "" && !specPattern.MatchString(spec) {
+		return resp.Biz("规格尺寸格式不正确，请按 长*宽*高mm 填写")
+	}
+
 	for _, group := range []struct {
 		label  string
 		values [3]float64
@@ -455,7 +462,10 @@ func numberText(value float64) string {
 
 func (s *ProposalService) applyDerived(p *model.Proposal) {
 	p.WriteDate = time.Now().Format("2006-01-02")
-	p.Spec = fmt.Sprintf("%s*%s*%smm", numberText(p.BoxSizeL), numberText(p.BoxSizeW), numberText(p.BoxSizeH))
+	if strings.TrimSpace(p.Spec) == "" {
+		p.Spec = fmt.Sprintf("%s*%s*%smm", numberText(p.BoxSizeL), numberText(p.BoxSizeW), numberText(p.BoxSizeH))
+	}
+
 	p.Quantity = p.PackingQty
 
 	if p.WithPallet != nil && *p.WithPallet == 1 {
@@ -733,6 +743,7 @@ func (s *ProposalService) applyInput(tx *gorm.DB, p *model.Proposal, input *dto.
 	p.SupplierFax = strings.TrimSpace(input.SupplierFax)
 
 	p.PartMaterial = strings.TrimSpace(input.PartMaterial)
+	p.Spec = strings.TrimSpace(input.Spec)
 	p.PackBoxNo = strings.TrimSpace(input.PackBoxNo)
 	p.PackMaterial = strings.TrimSpace(input.PackMaterial)
 	p.PartWeight = input.PartWeight

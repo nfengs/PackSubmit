@@ -23,6 +23,9 @@ type ProposalFields struct {
 	PartName     string `json:"part_name" binding:"max=200"`
 	PartMaterial string `json:"part_material" binding:"max=100"`
 
+	// 规格尺寸由用户在表单中按 长*宽*高mm 自行填写，留空时仍由包装箱尺寸派生
+	Spec string `json:"spec" binding:"max=255"`
+
 	PackBoxNo    string  `json:"pack_box_no" binding:"max=50"`
 	PackMaterial string  `json:"pack_material" binding:"omitempty,oneof=plastic metal carton other"`
 	PartWeight   float64 `json:"part_weight" binding:"gte=0"`

@@ -324,10 +324,11 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 
 ## 十、关键实现细节
 
-**1. 派生字段一律后端计算**
+**1. 派生字段由后端计算（规格尺寸除外）**
 
-`spec = 包装箱外长*宽*高mm`、`quantity = 存放数量`、`pallet_parts_qty = 每层 × 层数 × 存放数量`、`write_date = 当天`。
-前端传值被忽略；尺寸只允许整数，带小数直接拒绝；不带托盘时托盘字段清零。
+`quantity = 包装数量 = 存放数量`、`pallet_parts_qty = 每层 × 层数 × 存放数量`、`write_date = 当天`，前端传值被忽略；尺寸只允许整数，带小数直接拒绝；不带托盘时托盘字段清零。
+
+规格尺寸 `spec` 已在编辑页拆成 **长 / 宽 / 高三个可编辑格子**，拼成 `长*宽*高mm` 存库（格式由后端正则校验）；留空时才回退为按包装箱外尺寸自动计算。详情页与导出仍展示拼装后的规格字符串。
 
 **2. 提交前完整性校验**（`ProposalService.assertSubmitReady`）
 

@@ -45,6 +45,9 @@ const form = reactive({
   part_material: '',
   pack_box_no: '',
   pack_material: '',
+  spec_l: 0,
+  spec_w: 0,
+  spec_h: 0,
   part_weight: 0,
   part_size_l: 0,
   part_size_w: 0,
@@ -69,9 +72,17 @@ const form = reactive({
 const canEdit = computed(() => detail.value?.permissions?.edit !== false);
 const partLocked = computed(() => !userStore.isAdmin);
 
+// 规格尺寸可手工编辑：解析/拼装 长*宽*高mm
+function parseSpec(spec, fallback = { l: 0, w: 0, h: 0 }) {
+  const match = String(spec || '').match(/^(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)mm$/);
+
+  if (!match) return fallback;
+
+  return { l: Number(match[1]), w: Number(match[2]), h: Number(match[3]) };
+}
+
 const specText = computed(
-  () =>
-    `${numberText(form.box_size_l)}*${numberText(form.box_size_w)}*${numberText(form.box_size_h)}mm`,
+  () => `${numberText(form.spec_l)}*${numberText(form.spec_w)}*${numberText(form.spec_h)}mm`,
 );
 const palletPartsQty = computed(() => {
   if (form.with_pallet !== 1) return 0;
@@ -95,6 +106,15 @@ async function load() {
         form[key] = data[key];
       }
     });
+
+    const dims = parseSpec(data.spec, {
+      l: form.box_size_l,
+      w: form.box_size_w,
+      h: form.box_size_h,
+    });
+    form.spec_l = dims.l;
+    form.spec_w = dims.w;
+    form.spec_h = dims.h;
 
     customers.value = (await getCustomers()) || [];
 
@@ -174,6 +194,7 @@ function payload() {
     part_material: form.part_material,
     pack_box_no: form.pack_box_no,
     pack_material: form.pack_material,
+    spec: specText.value,
     part_weight: Number(form.part_weight) || 0,
     part_size_l: Number(form.part_size_l) || 0,
     part_size_w: Number(form.part_size_w) || 0,
@@ -269,6 +290,15 @@ async function applyCopy(row) {
     pallet_layer_count: source.pallet_layer_count,
   });
 
+  const copiedDims = parseSpec(source.spec, {
+    l: source.box_size_l,
+    w: source.box_size_w,
+    h: source.box_size_h,
+  });
+  form.spec_l = copiedDims.l;
+  form.spec_w = copiedDims.w;
+  form.spec_h = copiedDims.h;
+
   copyVisible.value = false;
   ElMessage.success('已套用所选方案的包装信息');
 }
@@ -297,7 +327,7 @@ function onImageRemoved(attachment) {
       </div>
 
       <el-alert type="info" :closable="false" show-icon style="margin-bottom: 14px"
-        title="规格尺寸、数量、每托盘零件数量与填写日期由系统自动计算，无需手工填写。" />
+        title="规格尺寸可自行填写；包装数量、每托盘零件数量与填写日期由系统自动计算，无需手工填写。" />
 
       <h3 class="section-title">基本信息</h3>
       <el-form label-width="112px" label-position="right">
@@ -374,9 +404,16 @@ function onImageRemoved(attachment) {
         <h3 class="section-title">包装信息</h3>
         <div class="form-grid">
           <el-form-item label="规格尺寸">
-            <el-input :model-value="specText" disabled />
+            <div class="spec-inputs">
+              <el-input-number v-model="form.spec_l" :min="0" :precision="0" />
+              <span class="spec-sep">×</span>
+              <el-input-number v-model="form.spec_w" :min="0" :precision="0" />
+              <span class="spec-sep">×</span>
+              <el-input-number v-model="form.spec_h" :min="0" :precision="0" />
+              <span class="spec-unit">mm</span>
+            </div>
           </el-form-item>
-          <el-form-item label="数量">
+          <el-form-item label="包装数量">
             <el-input :model-value="String(form.packing_qty)" disabled />
           </el-form-item>
           <el-form-item label="产品净重(kg)">
@@ -497,3 +534,40 @@ function onImageRemoved(attachment) {
     </el-dialog>
   </div>
 </template>
+
+<style scoped>
+.spec-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.spec-inputs .el-input-number {
+  flex: 1 1 0;
+  min-width: 56px;
+}
+
+/* 三个格子较窄，隐藏步进按钮，保留直接输入 */
+.spec-inputs :deep(.el-input-number__decrease),
+.spec-inputs :deep(.el-input-number__increase) {
+  display: none;
+}
+
+.spec-inputs :deep(.el-input__wrapper) {
+  padding: 1px 8px !important;
+}
+
+.spec-inputs :deep(.el-input__inner) {
+  width: 100% !important;
+}
+
+.spec-sep {
+  color: #909399;
+}
+
+.spec-unit {
+  color: #606266;
+  white-space: nowrap;
+}
+</style>
