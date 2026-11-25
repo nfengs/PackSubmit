@@ -406,7 +406,7 @@ function onImageRemoved(attachment) {
 
         <h3 class="section-title">包装信息</h3>
         <div class="form-grid">
-          <el-form-item label="规格尺寸">
+          <el-form-item label="规格尺寸" class="dimension-item">
             <div class="spec-inputs">
               <el-input-number v-model="form.spec_l" :min="0" :precision="0" />
               <span class="spec-sep">×</span>
@@ -422,7 +422,7 @@ function onImageRemoved(attachment) {
           <el-form-item label="产品净重(kg)">
             <el-input-number v-model="form.part_weight" :min="0" :precision="3" :step="0.1" style="width: 100%" />
           </el-form-item>
-          <el-form-item label="产品外形尺寸(mm)">
+          <el-form-item label="产品外形尺寸(mm)" class="dimension-item">
             <div class="spec-inputs">
               <el-input-number v-model="form.part_size_l" :min="0" :precision="0" />
               <span class="spec-sep">×</span>
@@ -441,7 +441,7 @@ function onImageRemoved(attachment) {
                 :value="item.value" />
             </el-select>
           </el-form-item>
-          <el-form-item label="包装箱外尺寸(mm)">
+          <el-form-item label="包装箱外尺寸(mm)" class="dimension-item">
             <div class="spec-inputs">
               <el-input-number v-model="form.box_size_l" :min="0" :precision="0" />
               <span class="spec-sep">×</span>
@@ -480,7 +480,7 @@ function onImageRemoved(attachment) {
         <template v-if="form.with_pallet === 1">
           <h3 class="section-title">托盘信息</h3>
           <div class="form-grid">
-            <el-form-item label="满托盘外尺寸(mm)">
+            <el-form-item label="满托盘外尺寸(mm)" class="dimension-item">
               <div class="spec-inputs">
                 <el-input-number v-model="form.pallet_size_l" :min="0" :precision="0" />
                 <span class="spec-sep">×</span>
@@ -542,11 +542,22 @@ function onImageRemoved(attachment) {
 </template>
 
 <style scoped>
+/* 三格尺寸组比普通字段宽，跨两列避免标签与输入互相挤压 */
+.dimension-item {
+  grid-column: span 2;
+}
+
 .spec-inputs {
   display: flex;
   align-items: center;
   gap: 6px;
   width: 100%;
+}
+
+@media (max-width: 900px) {
+  .dimension-item {
+    grid-column: span 1;
+  }
 }
 
 .spec-inputs .el-input-number {
