@@ -422,14 +422,15 @@ function onImageRemoved(attachment) {
           <el-form-item label="产品净重(kg)">
             <el-input-number v-model="form.part_weight" :min="0" :precision="3" :step="0.1" style="width: 100%" />
           </el-form-item>
-          <el-form-item label="产品外形长(mm)">
-            <el-input-number v-model="form.part_size_l" :min="0" :precision="0" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="产品外形宽(mm)">
-            <el-input-number v-model="form.part_size_w" :min="0" :precision="0" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="产品外形高(mm)">
-            <el-input-number v-model="form.part_size_h" :min="0" :precision="0" style="width: 100%" />
+          <el-form-item label="产品外形尺寸(mm)">
+            <div class="spec-inputs">
+              <el-input-number v-model="form.part_size_l" :min="0" :precision="0" />
+              <span class="spec-sep">×</span>
+              <el-input-number v-model="form.part_size_w" :min="0" :precision="0" />
+              <span class="spec-sep">×</span>
+              <el-input-number v-model="form.part_size_h" :min="0" :precision="0" />
+              <span class="spec-unit">mm</span>
+            </div>
           </el-form-item>
           <el-form-item label="包装箱编号">
             <el-input v-model="form.pack_box_no" maxlength="50" />
@@ -440,14 +441,15 @@ function onImageRemoved(attachment) {
                 :value="item.value" />
             </el-select>
           </el-form-item>
-          <el-form-item label="包装箱外长(mm)">
-            <el-input-number v-model="form.box_size_l" :min="0" :precision="0" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="包装箱外宽(mm)">
-            <el-input-number v-model="form.box_size_w" :min="0" :precision="0" style="width: 100%" />
-          </el-form-item>
-          <el-form-item label="包装箱外高(mm)">
-            <el-input-number v-model="form.box_size_h" :min="0" :precision="0" style="width: 100%" />
+          <el-form-item label="包装箱外尺寸(mm)">
+            <div class="spec-inputs">
+              <el-input-number v-model="form.box_size_l" :min="0" :precision="0" />
+              <span class="spec-sep">×</span>
+              <el-input-number v-model="form.box_size_w" :min="0" :precision="0" />
+              <span class="spec-sep">×</span>
+              <el-input-number v-model="form.box_size_h" :min="0" :precision="0" />
+              <span class="spec-unit">mm</span>
+            </div>
           </el-form-item>
           <el-form-item label="毛重(kg)">
             <el-input-number v-model="form.gross_weight" :min="0" :precision="3" :step="0.1" style="width: 100%" />
@@ -478,14 +480,15 @@ function onImageRemoved(attachment) {
         <template v-if="form.with_pallet === 1">
           <h3 class="section-title">托盘信息</h3>
           <div class="form-grid">
-            <el-form-item label="满托盘外长(mm)">
-              <el-input-number v-model="form.pallet_size_l" :min="0" :precision="0" style="width: 100%" />
-            </el-form-item>
-            <el-form-item label="满托盘外宽(mm)">
-              <el-input-number v-model="form.pallet_size_w" :min="0" :precision="0" style="width: 100%" />
-            </el-form-item>
-            <el-form-item label="满托盘外高(mm)">
-              <el-input-number v-model="form.pallet_size_h" :min="0" :precision="0" style="width: 100%" />
+            <el-form-item label="满托盘外尺寸(mm)">
+              <div class="spec-inputs">
+                <el-input-number v-model="form.pallet_size_l" :min="0" :precision="0" />
+                <span class="spec-sep">×</span>
+                <el-input-number v-model="form.pallet_size_w" :min="0" :precision="0" />
+                <span class="spec-sep">×</span>
+                <el-input-number v-model="form.pallet_size_h" :min="0" :precision="0" />
+                <span class="spec-unit">mm</span>
+              </div>
             </el-form-item>
             <el-form-item label="每层包装箱数量">
               <el-input-number v-model="form.pallet_layer_qty" :min="0" :precision="0" style="width: 100%" />
