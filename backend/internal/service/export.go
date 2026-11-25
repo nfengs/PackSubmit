@@ -72,7 +72,13 @@ func NewExportService(db *gorm.DB, attachments *AttachmentService, templatePath,
 
 // Excel 按包装确认单模板生成 xlsx，返回文件字节与建议文件名
 func (s *ExportService) Excel(proposal *model.Proposal) ([]byte, string, error) {
-	book, err := excelize.OpenFile(s.TemplatePath)
+	// 以只读字节打开模板，避免任何情况下回写模板文件
+	template, err := os.ReadFile(s.TemplatePath)
+	if err != nil {
+		return nil, "", err
+	}
+
+	book, err := excelize.OpenReader(bytes.NewReader(template))
 	if err != nil {
 		return nil, "", resp.New(resp.CodeServer, "读取导出模板失败："+err.Error())
 	}
