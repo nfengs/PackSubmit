@@ -60,6 +60,7 @@ const form = reactive({
   dunnage_returnable: null,
   with_pallet: null,
   packing_qty: 0,
+  quantity: 0,
   packaging_instruction: '',
   description: '',
   pallet_size_l: 0,
@@ -207,6 +208,7 @@ function payload() {
     dunnage_returnable: form.dunnage_returnable,
     with_pallet: form.with_pallet,
     packing_qty: Number(form.packing_qty) || 0,
+    quantity: Number(form.quantity) || 0,
     packaging_instruction: form.packaging_instruction,
     description: form.description,
     pallet_size_l: Number(form.pallet_size_l) || 0,
@@ -281,6 +283,7 @@ async function applyCopy(row) {
     dunnage_returnable: source.dunnage_returnable,
     with_pallet: source.with_pallet,
     packing_qty: source.packing_qty,
+    quantity: source.quantity,
     packaging_instruction: source.packaging_instruction,
     description: source.description,
     pallet_size_l: source.pallet_size_l,
@@ -327,7 +330,7 @@ function onImageRemoved(attachment) {
       </div>
 
       <el-alert type="info" :closable="false" show-icon style="margin-bottom: 14px"
-        title="规格尺寸可自行填写；包装数量、每托盘零件数量与填写日期由系统自动计算，无需手工填写。" />
+        title="规格尺寸与包装数量需由用户自行填写；每托盘零件数量与填写日期由系统自动计算，无需手工填写。" />
 
       <h3 class="section-title">基本信息</h3>
       <el-form label-width="112px" label-position="right">
@@ -414,7 +417,7 @@ function onImageRemoved(attachment) {
             </div>
           </el-form-item>
           <el-form-item label="包装数量">
-            <el-input :model-value="String(form.packing_qty)" disabled />
+            <el-input-number v-model="form.quantity" :min="0" :precision="0" style="width: 100%" />
           </el-form-item>
           <el-form-item label="产品净重(kg)">
             <el-input-number v-model="form.part_weight" :min="0" :precision="3" :step="0.1" style="width: 100%" />

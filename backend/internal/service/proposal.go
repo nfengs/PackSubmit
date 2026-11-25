@@ -462,11 +462,6 @@ func numberText(value float64) string {
 
 func (s *ProposalService) applyDerived(p *model.Proposal) {
 	p.WriteDate = time.Now().Format("2006-01-02")
-	if strings.TrimSpace(p.Spec) == "" {
-		p.Spec = fmt.Sprintf("%s*%s*%smm", numberText(p.BoxSizeL), numberText(p.BoxSizeW), numberText(p.BoxSizeH))
-	}
-
-	p.Quantity = p.PackingQty
 
 	if p.WithPallet != nil && *p.WithPallet == 1 {
 		p.PalletPartsQty = p.PalletLayerQty * p.PalletLayerCount * p.PackingQty
@@ -487,7 +482,7 @@ func (s *ProposalService) assertSubmitReady(p *model.Proposal) error {
 		"供应商地址": p.SupplierAddress, "供应商联系人": p.Contact, "供应商电话": p.Phone,
 		"供应商邮箱": p.SupplierEmail, "供应商传真": p.SupplierFax, "零件号": p.PartNo,
 		"零件名称": p.PartName, "项目车型": p.ProjectModel, "零件材料": p.PartMaterial,
-		"包装箱编号": p.PackBoxNo, "包装箱材料": p.PackMaterial,
+		"包装箱编号": p.PackBoxNo, "包装箱材料": p.PackMaterial, "规格尺寸": p.Spec,
 	}
 
 	for label, value := range required {
@@ -497,7 +492,8 @@ func (s *ProposalService) assertSubmitReady(p *model.Proposal) error {
 	}
 
 	positive := map[string]float64{
-		"产品净重": p.PartWeight, "存放数量": float64(p.PackingQty), "毛重": p.GrossWeight,
+		"产品净重": p.PartWeight, "存放数量": float64(p.PackingQty),
+		"包装数量": float64(p.Quantity), "毛重": p.GrossWeight,
 	}
 
 	for label, value := range positive {
@@ -744,6 +740,7 @@ func (s *ProposalService) applyInput(tx *gorm.DB, p *model.Proposal, input *dto.
 
 	p.PartMaterial = strings.TrimSpace(input.PartMaterial)
 	p.Spec = strings.TrimSpace(input.Spec)
+	p.Quantity = input.Quantity
 	p.PackBoxNo = strings.TrimSpace(input.PackBoxNo)
 	p.PackMaterial = strings.TrimSpace(input.PackMaterial)
 	p.PartWeight = input.PartWeight

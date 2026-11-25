@@ -32,7 +32,7 @@ const COLUMNS = [
   { key: 'part_material', label: '零件材料', width: 110 },
   { key: 'write_date', label: '填写日期', width: 110 },
   { key: 'spec', label: '规格尺寸', width: 150 },
-  { key: 'quantity', label: '数量', width: 80 },
+  { key: 'quantity', label: '包装数量', width: 90 },
   { key: 'pack_box_no', label: '包装箱编号', width: 130 },
   { key: 'pack_material', label: '包装箱材料', width: 110, type: 'material' },
   { key: 'part_weight', label: '产品净重(kg)', width: 110, type: 'number' },
