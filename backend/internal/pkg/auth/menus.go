@@ -78,6 +78,7 @@ func Routes(role int8) []Menu {
 	routes := []Menu{
 		{Path: "/dashboard", Name: "Dashboard", Title: "工作台", Component: "dashboard/index", Permission: PermProposalView},
 		{Path: "/proposals", Name: "ProposalList", Title: "包装方案", Component: "proposal/list", Permission: PermProposalView},
+		{Path: "/help", Name: "Help", Title: "使用教程", Component: "help/index"},
 		{
 			Path: "/proposals/:id", Name: "ProposalDetail", Title: "方案详情",
 			Component: "proposal/detail", Permission: PermProposalView, Hidden: true,
@@ -142,6 +143,7 @@ func Menus(role int8) []Menu {
 	menus := []Menu{
 		{Path: "/dashboard", Name: "Dashboard", Title: "工作台", Icon: "Odometer", Component: "dashboard/index"},
 		{Path: "/proposals", Name: "ProposalList", Title: "包装方案", Icon: "Document", Component: "proposal/list"},
+		{Path: "/help", Name: "Help", Title: "使用教程", Icon: "Reading", Component: "help/index"},
 	}
 
 	if HasPermission(role, PermContactManage) {
