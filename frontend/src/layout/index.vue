@@ -89,7 +89,7 @@ async function handleCommand(command) {
         <div class="brand-mark">PS</div>
         <div class="brand-text">
           <b>PackSubmit</b>
-          <small>包装方案提交评审系统</small>
+          <small>YFPOQC包装方案提交评审系统</small>
         </div>
       </div>
 
