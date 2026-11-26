@@ -663,7 +663,7 @@ func (s *ProposalService) assertPartUnique(tx *gorm.DB, supplierID, partNo, excl
 
 // applyInput 以档案为准填充供应商 / 客户 / 零件快照，忽略前端伪造值
 // requestedSupplierID 仅管理员生效，供应商角色强制为账号所属供应商
-func (s *ProposalService) applyInput(tx *gorm.DB, p *model.Proposal, input *dto.ProposalFields, requestedSupplierID string, user *model.User) error {
+func (s *ProposalService) applyInput(tx *gorm.DB, p *model.Proposal, input *dto.ProposalFields, requestedSupplierID string, user *model.User, defaultAddress bool) error {
 	supplierID := p.SupplierID
 
 	if user.Role == auth.RoleAdmin {
@@ -687,9 +687,9 @@ func (s *ProposalService) applyInput(tx *gorm.DB, p *model.Proposal, input *dto.
 	p.SupplierName = supplier.Name
 	p.SupplierCode = supplier.Code
 
-	// 供应商地址以用户填写为准，留空时回退到供应商档案地址
+	// 供应商地址以用户填写为准：新建时为空可默认带出档案地址，编辑时允许清空
 	p.SupplierAddress = strings.TrimSpace(input.SupplierAddress)
-	if p.SupplierAddress == "" {
+	if defaultAddress && p.SupplierAddress == "" {
 		p.SupplierAddress = supplier.Address
 	}
 
@@ -773,7 +773,7 @@ func (s *ProposalService) Create(user *model.User, input *dto.ProposalCreateInpu
 	err := s.DB.Transaction(func(tx *gorm.DB) error {
 		proposal := model.Proposal{ID: ulidx.New(), Version: 1, Status: model.StatusDraft, CreatedBy: user.ID}
 
-		if err := s.applyInput(tx, &proposal, &input.ProposalFields, input.SupplierID, user); err != nil {
+		if err := s.applyInput(tx, &proposal, &input.ProposalFields, input.SupplierID, user, true); err != nil {
 			return err
 		}
 
@@ -825,7 +825,7 @@ func (s *ProposalService) Update(user *model.User, id string, input *dto.Proposa
 
 		originalPart := proposal.PartNo + "|" + proposal.SupplierID
 
-		if err := s.applyInput(tx, &proposal, &input.ProposalFields, input.SupplierID, user); err != nil {
+		if err := s.applyInput(tx, &proposal, &input.ProposalFields, input.SupplierID, user, false); err != nil {
 			return err
 		}
 

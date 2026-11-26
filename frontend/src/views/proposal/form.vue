@@ -203,6 +203,11 @@ async function save(andSubmit = false) {
     return;
   }
 
+  if (andSubmit && !String(form.supplier_address || '').trim()) {
+    ElMessage.warning('请填写供应商地址后再提交');
+    return;
+  }
+
   saving.value = true;
 
   try {
