@@ -26,10 +26,13 @@ import (
 const maxFileSize = 10 << 20
 
 var allowedExt = map[string]struct{}{
-	"pdf": {}, "dwg": {}, "xlsx": {}, "docx": {}, "png": {}, "jpg": {}, "jpeg": {},
+	"pdf": {}, "dwg": {}, "xlsx": {}, "docx": {},
+	"png": {}, "jpg": {}, "jpeg": {}, "webp": {}, "gif": {}, "bmp": {}, "tif": {}, "tiff": {},
 }
 
-var imageExt = map[string]struct{}{"png": {}, "jpg": {}, "jpeg": {}}
+var imageExt = map[string]struct{}{
+	"png": {}, "jpg": {}, "jpeg": {}, "webp": {}, "gif": {}, "bmp": {}, "tif": {}, "tiff": {},
+}
 
 type AttachmentService struct {
 	DB       *gorm.DB
@@ -126,7 +129,7 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 	fileName := header.Filename
 	ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(header.Filename), "."))
 	if _, ok := allowedExt[ext]; !ok {
-		return nil, false, resp.Biz("仅支持 pdf、dwg、xlsx、docx、png、jpg 格式")
+		return nil, false, resp.Biz("仅支持 pdf、dwg、xlsx、docx、png、jpg、webp、gif、bmp、tiff 格式")
 	}
 
 	limit := int64(maxFileSize)
@@ -139,7 +142,7 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 	}
 
 	if isImageType(attachType) && !isImageExt(ext) {
-		return nil, false, resp.Biz("图片分类仅支持上传 png、jpg 图片")
+		return nil, false, resp.Biz("图片分类仅支持上传 png、jpg、webp、gif、bmp、tiff 图片")
 	}
 
 	file, err := header.Open()
@@ -167,7 +170,7 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 	if _, ok := imageExt[ext]; ok {
 		cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
 		if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
-			return nil, false, resp.Biz("文件内容不是有效的图片，仅支持 png、jpg 格式")
+			return nil, false, resp.Biz("文件内容不是有效的图片，仅支持 png、jpg、webp、gif、bmp、tiff 格式")
 		}
 
 		if cfg.Width*cfg.Height > maxImagePixels {
@@ -176,7 +179,7 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 
 		img, _, err := image.Decode(bytes.NewReader(data))
 		if err != nil {
-			return nil, false, resp.Biz("文件内容不是有效的图片，仅支持 png、jpg 格式")
+			return nil, false, resp.Biz("文件内容不是有效的图片，仅支持 png、jpg、webp、gif、bmp、tiff 格式")
 		}
 
 		encoded, err := encodePNGWithinLimit(img, maxImageSize)

@@ -115,10 +115,18 @@ function onPaste(event) {
 
   event.preventDefault();
 
-  const type = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : '';
+  const extMap = {
+    'image/png': 'png',
+    'image/jpeg': 'jpg',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'image/bmp': 'bmp',
+    'image/tiff': 'tiff',
+  };
+  const type = extMap[file.type] || '';
 
   if (!type) {
-    ElMessage.warning('仅支持粘贴 png、jpg 格式的图片');
+    ElMessage.warning('仅支持 png、jpg、webp、gif、bmp、tiff 格式的图片');
     return;
   }
 
@@ -143,15 +151,13 @@ function onPaste(event) {
     <div class="slot-hint">{{ hint }}</div>
 
     <div v-if="editable" style="margin-top: 8px; display: flex; gap: 8px">
-      <el-upload :show-file-list="false" :http-request="doUpload" accept="image/png,image/jpeg" :disabled="uploading">
+      <el-upload :show-file-list="false" :http-request="doUpload"
+        accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff" :disabled="uploading">
         <el-button size="small" :loading="uploading">{{ hasAttachment ? '重新上传' : '上传图片' }}</el-button>
       </el-upload>
       <el-button v-if="hasAttachment" size="small" type="danger" plain @click="remove">删除</el-button>
     </div>
 
-    <div v-if="editable" class="paste-hint">
-      可直接 Ctrl/⌘+V 粘贴；支持 png/jpg，统一保存为 png，单张 ≤ 2MB（超出自动压缩）
-    </div>
 
     <el-dialog v-model="previewVisible" :title="label" width="760px" append-to-body>
       <img v-if="previewUrl" :src="previewUrl" style="width: 100%" />
@@ -165,10 +171,4 @@ function onPaste(event) {
   outline-offset: 2px;
 }
 
-.paste-hint {
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-  line-height: 1.5;
-}
 </style>

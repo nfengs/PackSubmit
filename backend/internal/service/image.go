@@ -4,11 +4,15 @@ import (
 	"bytes"
 	"fmt"
 	"image"
+	_ "image/gif"
 	"image/png"
 	"path/filepath"
 	"strings"
 
+	_ "golang.org/x/image/bmp"
 	"golang.org/x/image/draw"
+	_ "golang.org/x/image/tiff"
+	_ "golang.org/x/image/webp"
 )
 
 // 单张图片保存上限 2MB；超过则等比缩小后重新编码为 PNG
