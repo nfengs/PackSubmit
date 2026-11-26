@@ -1,7 +1,7 @@
 # PackSubmit 包装方案提交评审系统（Go 版）
 
 > 面向汽车零部件供应链的「包装确认单」在线填报、评审、归档与变更管理系统。
-> 本仓库已由 ThinkPHP 重构为 **Go（Gin + GORM）+ Vue 3 + Element Plus**，PHP 代码已移除。
+> 技术栈：**Go（Gin + GORM）+ Vue 3 + Element Plus**。
 
 延伸文档：
 
@@ -158,8 +158,7 @@ server {
 - 应用目录：`/opt/packsubmit`，包含 `packsubmit` 二进制、`configs/`、`templates/`、`migrations/`、`dist/`、`storage/`、`Dockerfile`、`docker-compose.server.yml`、`.env`（权限 600）。
 - 容器：`packsubmit`（Alpine + 静态二进制），只把 `8090` 绑到 `127.0.0.1`，并接入 `swag-net`；SWAG 按容器名反代。
 - 站点配置：`/root/swag/config/nginx/site-confs/package.msign.cn.conf`；修改后执行 `docker exec swag nginx -t && docker exec swag nginx -s reload`。
-- 数据库：腾讯云 CDB 远程实例，库 `pack_submit`；新 schema 由 `cmd/migrate-legacy` 从库内旧 `pf_*` 表迁移而来（104 个方案、104 个零件号、12 个用户、80 个供应商）。连接凭据只写在服务器 `.env`，**不提交到仓库**。
-- 附件：旧库有 96 条附件记录，但服务器与本地都找不到对应物理文件，迁移时已跳过；历史方案的图片需另行补齐。
+- 数据库：腾讯云 CDB 远程实例，库 `pack_submit`；连接凭据只写在服务器 `.env`，**不提交到仓库**。
 - 新附件统一写入 OpenList 账号 `package_submit` 的根目录（按 `YYYYMM/` 分月）；游客访问已关闭，访问必须经 PackSubmit 鉴权接口换取 OpenList 签名直链（5 分钟有效）。账号密码通过服务器 `.env` 注入，应用内不保存明文。
 
 更新流程：
@@ -178,7 +177,7 @@ curl https://package.msign.cn/api/v1/health     # 返回 code=0、version
 curl -I https://package.msign.cn/               # 200 text/html，首页由 Go 托管
 ```
 
-线上管理员账号沿用旧库账号，**不是演示密码 `admin123`**；如需重置，请在服务器侧操作并妥善保管。
+线上管理员账号**不是演示密码 `admin123`**；如需重置，请在服务器侧操作并妥善保管。
 
 ### 演示账号
 
@@ -414,47 +413,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 
 ---
 
-## 十二、从 PHP 版本迁移
-
-- 旧表（`pf_user`、`pf_pack_proposal` 等）保留在库中不删；新表为无前缀命名，两套可共存。
-- 旧附件仍在仓库根 `storage/attachments/`（已 gitignore），新附件写入 `backend/storage/attachments/`。
-- 旧的 `database/pack_submit.sql` 已删除，初始化统一走 `backend/migrations/`。
-
-迁移工具：`backend/cmd/migrate-legacy`（要求新表为空，先执行 `-migrate`，不要执行 `-seed`）。
-
-```bash
-cd backend
-
-# 1. 只统计，不写库
-PS_DB_PASSWORD=*** go run ./cmd/migrate-legacy -config configs/config.yaml -dry-run
-
-# 2. 实际迁移（会复制旧附件到 backend/storage/attachments）
-PS_DB_PASSWORD=*** go run ./cmd/migrate-legacy -config configs/config.yaml
-
-# 可选参数
-#   -legacy-prefix pf_              旧表前缀
-#   -legacy-storage ../storage/attachments   旧附件目录
-#   -storage storage/attachments    新附件目录
-```
-
-迁移内容与规则：
-
-| 旧表 | 新表 | 规则 |
-| --- | --- | --- |
-| `pf_user` | `users` | 生成 ULID；`$2y$` 密码哈希改写为 `$2b$` 以便 Go 校验；`token_version` 重置为 1（需重新登录） |
-| `pf_customer` / `pf_supplier` | `customers` / `suppliers` | 保留软删记录与时间 |
-| `pf_supplier_contact` | `supplier_contacts` | 按旧供应商 ID 映射 |
-| `pf_supplier_part` | `supplier_parts` | `supplier_name` → `supplier_id` |
-| `pf_pack_proposal` | `proposals` | 映射创建人/评审人/客户/供应商；`source_proposal_id` 二次回填 |
-| `pf_attachment` | `attachments` | 复制物理文件到新目录并重命名，缺失文件跳过 |
-| `pf_review_log` | `audit_logs` | 保留动作、状态、版本、IP |
-| `pf_master_log` / `pf_part_log` | `master_logs` / `part_logs` | `target_id` 按业务类型映射 |
-
-迁移后建议核对：方案总数、状态分布、附件数量与文件可访问性；旧库数据如包含重复「供应商 + 零件号」有效方案，迁移不会自动合并，需要人工处理。
-
----
-
-## 十三、当前实现边界 / 路线图
+## 十二、当前实现边界 / 路线图
 
 已完成（第一阶段）：工程骨架、配置与迁移、登录/刷新/改密/限流、动态菜单与权限、方案列表/详情/编辑/提交/撤回/评审/归档/变更/删除、四类图片与附件、Excel 导出、审计日志、供应商联系人、工作台与全量方案列表。
 
@@ -463,12 +422,11 @@ PS_DB_PASSWORD=*** go run ./cmd/migrate-legacy -config configs/config.yaml
 已完成（第三阶段）：
 
 1. 「全量详细方案」：51 字段明细、多条件筛选、列设置（本地持久化）、全字段 xlsx 导出。
-2. 旧库迁移工具 `cmd/migrate-legacy`：ULID 映射、供应商/客户/用户关联转换、附件复制、日志迁移，支持 `-dry-run`。
-3. 报表列宽拖拽与本地持久化、导出分页进度提示；侧边栏用户菜单新增「清理缓存」。
+2. 报表列宽拖拽与本地持久化、导出分页进度提示；侧边栏用户菜单新增「清理缓存」。
 
 待补（第四阶段）：
 
-1. PDF 导出（旧实现为 Dompdf，新方案建议 xlsx → PDF，待定）。
+1. PDF 导出（xlsx → PDF，方案待定）。
 2. 多实例部署所需的共享缓存（登录限流 / token 黑名单）。
 3. 导出任务异步化（超大数据量时改为后台任务 + 下载中心）。
 
@@ -483,7 +441,7 @@ PS_DB_PASSWORD=*** go run ./cmd/migrate-legacy -config configs/config.yaml
 
 ---
 
-## 十四、版本与提交约定
+## 十三、版本与提交约定
 
 **每次修改代码后必须依次完成**：
 
