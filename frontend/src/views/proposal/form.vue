@@ -526,16 +526,22 @@ function onImageRemoved(attachment) {
   min-width: 0;
 }
 
+/* 尺寸组右边缘与左侧列普通字段对齐（绿线位置），不跨到右列 */
+.dimension-item .spec-inputs {
+  max-width: calc(50% - 79px);
+}
+
 .spec-inputs {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   width: 100%;
 }
 
 .spec-inputs .el-input-number {
-  flex: 0 1 160px;
-  min-width: 72px;
+  flex: 1 1 0;
+  min-width: 56px;
+  max-width: 160px;
 }
 
 /* 三个格子较窄，隐藏步进按钮，保留直接输入 */
@@ -599,6 +605,10 @@ function onImageRemoved(attachment) {
 @media (max-width: 900px) {
   .form-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dimension-item .spec-inputs {
+    max-width: 100%;
   }
 }
 </style>
