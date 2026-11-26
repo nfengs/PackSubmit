@@ -13,7 +13,7 @@ import {
 } from '@/api/proposal';
 import { downloadAttachment, fetchAttachmentBlob, saveBlob } from '@/api/attachment';
 import ReviewDialog from './ReviewDialog.vue';
-import { formatDateTime, numberText } from '@/utils/format';
+import { formatDateTime, numberText, proposalTitle } from '@/utils/format';
 import {
   IMAGE_SLOTS,
   PACK_MATERIAL_TEXT,
@@ -32,13 +32,7 @@ const imageFailed = ref({});
 const reviewVisible = ref(false);
 
 const permissions = computed(() => data.value?.permissions || {});
-const detailTitle = computed(() => {
-  const parts = [data.value?.project_model, data.value?.part_no, data.value?.part_name]
-    .map((item) => String(item || '').trim())
-    .filter(Boolean);
-
-  return parts.length ? parts.join(' · ') : '-';
-});
+const detailTitle = computed(() => proposalTitle(data.value));
 const otherAttachments = computed(
   () => (data.value?.attachments || []).filter((item) => item.attach_type === 'attachment'),
 );

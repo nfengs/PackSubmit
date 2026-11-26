@@ -30,3 +30,12 @@ export function numberText(value) {
   if (!Number.isFinite(number)) return '0';
   return String(Number(number.toFixed(4)));
 }
+
+// 详情/编辑页标题：项目车型 · 零件号 · 零件名称
+export function proposalTitle(proposal) {
+  const parts = [proposal?.project_model, proposal?.part_no, proposal?.part_name]
+    .map((item) => String(item || '').trim())
+    .filter(Boolean);
+
+  return parts.length ? parts.join(' · ') : '-';
+}

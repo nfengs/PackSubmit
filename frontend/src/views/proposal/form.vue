@@ -9,6 +9,7 @@ import { getCustomers, getParts } from '@/api/masterdata';
 import ImageUploader from './ImageUploader.vue';
 import { useUserStore } from '@/store/user';
 import { IMAGE_SLOTS, PACK_MATERIAL_OPTIONS } from '@/utils/constants';
+import { proposalTitle } from '@/utils/format';
 
 const route = useRoute();
 const router = useRouter();
@@ -22,6 +23,8 @@ const attachments = ref([]);
 const customers = ref([]);
 const contacts = ref([]);
 const parts = ref([]);
+
+const detailTitle = computed(() => proposalTitle(detail.value));
 
 const copyVisible = ref(false);
 const copyLoading = ref(false);
@@ -294,7 +297,7 @@ function onImageRemoved(attachment) {
     <div v-if="detail" class="page-card">
       <div class="page-toolbar">
         <el-button text @click="router.push(`/proposals/${proposalId}`)">返回详情</el-button>
-        <h2 style="margin: 0; font-size: 18px">编辑方案 {{ detail.proposal_no }}</h2>
+        <h2 style="margin: 0; font-size: 18px">编辑方案 {{ detailTitle }}</h2>
         <el-tag type="info" effect="plain">V{{ detail.version }}</el-tag>
         <div class="spacer"></div>
         <el-button :disabled="!canEdit" @click="openCopy">复制其他方案</el-button>
