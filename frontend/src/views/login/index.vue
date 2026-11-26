@@ -47,7 +47,7 @@ async function submit() {
     <div class="panel">
       <aside class="intro">
         <div class="logo">PS</div>
-        <h1>包装方案提交评审系统</h1>
+        <h1>YFPOQC包装方案提交评审系统</h1>
         <p>受控建单 · 在线填报 · 严格评审 · 全程留痕 · 变更可追溯</p>
         <ul>
           <li>供应商只需填报，方案草稿由零件号清单自动生成</li>
@@ -58,7 +58,6 @@ async function submit() {
 
       <div class="form-wrap">
         <h2>账号登录</h2>
-        <p class="muted">请使用管理员分配的账号登录</p>
 
         <el-form ref="formRef" :model="form" :rules="rules" label-position="top" @keyup.enter="submit">
           <el-form-item label="登录账号" prop="username">
@@ -141,13 +140,8 @@ async function submit() {
 }
 
 .form-wrap h2 {
-  margin: 0 0 6px;
+  margin: 0 0 24px;
   font-size: 22px;
-}
-
-.form-wrap .muted {
-  margin: 0 0 26px;
-  font-size: 13px;
 }
 
 .submit {
