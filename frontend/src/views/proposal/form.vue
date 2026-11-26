@@ -305,9 +305,10 @@ function onImageRemoved(attachment) {
       <el-alert type="info" :closable="false" show-icon style="margin-bottom: 14px"
         title="规格尺寸（由包装箱外尺寸计算）、每托盘箱数/零件数量与填写日期由系统自动计算，无需手工填写。" />
 
-      <h3 class="section-title">基本信息</h3>
-      <el-form label-width="112px" label-position="right">
-        <div class="form-grid">
+      <el-form label-width="130px" label-position="right">
+        <section class="form-section">
+          <h3 class="section-title">基本信息</h3>
+          <div class="form-grid">
           <el-form-item label="客户">
             <el-select v-model="form.customer_id" filterable placeholder="请选择客户" style="width: 100%"
               @change="onCustomerChange">
@@ -316,9 +317,6 @@ function onImageRemoved(attachment) {
           </el-form-item>
           <el-form-item label="填写日期">
             <el-input :model-value="detail.write_date" disabled />
-          </el-form-item>
-          <el-form-item label="客户地址">
-            <el-input v-model="form.customer_address" disabled />
           </el-form-item>
           <el-form-item label="客户联系人">
             <el-input v-model="form.customer_contact" disabled />
@@ -347,18 +345,20 @@ function onImageRemoved(attachment) {
           <el-form-item label="零件材料">
             <el-input v-model="form.part_material" maxlength="100" placeholder="如：铝合金" />
           </el-form-item>
-        </div>
+          <el-form-item label="客户地址" class="field-wide">
+            <el-input v-model="form.customer_address" disabled />
+          </el-form-item>
+          </div>
+        </section>
 
-        <h3 class="section-title">供应商资料</h3>
-        <div class="form-grid">
+        <section class="form-section">
+          <h3 class="section-title">供应商资料</h3>
+          <div class="form-grid">
           <el-form-item label="供应商">
             <el-input :model-value="detail.supplier_name" disabled />
           </el-form-item>
           <el-form-item label="供应商代码">
             <el-input :model-value="detail.supplier_code" disabled />
-          </el-form-item>
-          <el-form-item label="供应商地址">
-            <el-input v-model="form.supplier_address" maxlength="255" placeholder="请填写供应商地址" />
           </el-form-item>
           <el-form-item label="联系人">
             <el-select v-model="form.contact" filterable allow-create default-first-option clearable
@@ -375,12 +375,20 @@ function onImageRemoved(attachment) {
           <el-form-item label="联系传真">
             <el-input v-model="form.supplier_fax" maxlength="30" />
           </el-form-item>
-        </div>
+          <el-form-item label="供应商地址" class="field-wide">
+            <el-input v-model="form.supplier_address" maxlength="255" placeholder="请填写供应商地址" />
+          </el-form-item>
+          </div>
+        </section>
 
-        <h3 class="section-title">包装信息</h3>
-        <div class="form-grid">
+        <section class="form-section">
+          <h3 class="section-title">包装信息</h3>
+          <div class="form-grid">
           <el-form-item label="产品净重(kg)">
             <el-input-number v-model="form.part_weight" :min="0" :precision="3" :step="0.1" style="width: 100%" />
+          </el-form-item>
+          <el-form-item label="包装箱编号">
+            <el-input v-model="form.pack_box_no" maxlength="50" />
           </el-form-item>
           <el-form-item label="产品外形尺寸" class="dimension-item">
             <div class="spec-inputs">
@@ -392,14 +400,14 @@ function onImageRemoved(attachment) {
               <span class="spec-unit">mm</span>
             </div>
           </el-form-item>
-          <el-form-item label="包装箱编号">
-            <el-input v-model="form.pack_box_no" maxlength="50" />
-          </el-form-item>
           <el-form-item label="包装箱材料">
             <el-select v-model="form.pack_material" placeholder="请选择" style="width: 100%">
               <el-option v-for="item in PACK_MATERIAL_OPTIONS" :key="item.value" :label="item.label"
                 :value="item.value" />
             </el-select>
+          </el-form-item>
+          <el-form-item label="毛重(kg)">
+            <el-input-number v-model="form.gross_weight" :min="0" :precision="3" :step="0.1" style="width: 100%" />
           </el-form-item>
           <el-form-item label="包装箱外尺寸" class="dimension-item">
             <div class="spec-inputs">
@@ -410,9 +418,6 @@ function onImageRemoved(attachment) {
               <el-input-number v-model="form.box_size_h" :min="0" :precision="0" />
               <span class="spec-unit">mm</span>
             </div>
-          </el-form-item>
-          <el-form-item label="毛重(kg)">
-            <el-input-number v-model="form.gross_weight" :min="0" :precision="3" :step="0.1" style="width: 100%" />
           </el-form-item>
           <el-form-item label="存放数量(件/箱)">
             <el-input-number v-model="form.packing_qty" :min="0" :precision="0" style="width: 100%" />
@@ -435,11 +440,13 @@ function onImageRemoved(attachment) {
               <el-radio :value="0">否</el-radio>
             </el-radio-group>
           </el-form-item>
-        </div>
+          </div>
+        </section>
 
         <template v-if="form.with_pallet === 1">
-          <h3 class="section-title">托盘信息</h3>
-          <div class="form-grid">
+          <section class="form-section">
+            <h3 class="section-title">托盘信息</h3>
+            <div class="form-grid">
             <el-form-item label="满托盘外尺寸" class="dimension-item">
               <div class="spec-inputs">
                 <el-input-number v-model="form.pallet_size_l" :min="0" :precision="0" />
@@ -462,21 +469,26 @@ function onImageRemoved(attachment) {
             <el-form-item label="每托盘零件数量">
               <el-input :model-value="String(palletPartsQty)" disabled />
             </el-form-item>
-          </div>
+            </div>
+          </section>
         </template>
 
-        <h3 class="section-title">包装操作说明</h3>
-        <el-form-item label-width="0">
+        <section class="form-section">
+          <h3 class="section-title">包装操作说明</h3>
+          <el-form-item label-width="0">
           <el-input v-model="form.packaging_instruction" type="textarea" :rows="4" maxlength="2000"
             show-word-limit placeholder="填写包装操作要点，可留空" />
-        </el-form-item>
+          </el-form-item>
+        </section>
 
-        <h3 class="section-title">包装图片</h3>
-        <div class="image-grid">
+        <section class="form-section">
+          <h3 class="section-title">包装图片</h3>
+          <div class="image-grid">
           <ImageUploader v-for="slot in IMAGE_SLOTS" :key="slot.type" :label="slot.label" :hint="slot.hint"
             :attach-type="slot.type" :attachment="attachmentOf(slot.type)" :proposal-id="proposalId"
             :editable="canEdit" @changed="onImageChanged" @removed="onImageRemoved" />
-        </div>
+          </div>
+        </section>
 
         <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px">
           <el-button @click="router.push(`/proposals/${proposalId}`)">取消</el-button>
@@ -547,5 +559,46 @@ function onImageRemoved(attachment) {
 .spec-unit {
   color: #606266;
   white-space: nowrap;
+}
+
+/* 编辑页整体布局：两列栅格 + 分区卡片 */
+.form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 28px;
+}
+
+.form-grid :deep(.el-form-item) {
+  margin-bottom: 14px;
+}
+
+.form-grid :deep(.el-form-item__label) {
+  white-space: nowrap;
+}
+
+.form-section {
+  margin-bottom: 16px;
+  padding: 14px 18px 0;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+
+.form-section .section-title {
+  margin: 0 0 14px;
+  padding-left: 10px;
+  border-left: 3px solid var(--el-color-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>
