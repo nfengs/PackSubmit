@@ -9,8 +9,6 @@ const shots = {
   editBasic: '/tutorial/05-edit-basic.png',
   editPackaging: '/tutorial/06-edit-packaging.png',
   editImages: '/tutorial/07-edit-images.png',
-  report: '/tutorial/08-report.png',
-  masterdata: '/tutorial/09-masterdata.png',
 };
 
 const toc = [
@@ -19,12 +17,8 @@ const toc = [
   { id: 'list', title: '3. 包装方案列表' },
   { id: 'detail', title: '4. 方案详情' },
   { id: 'edit', title: '5. 编辑方案' },
-  { id: 'review', title: '6. 评审方案' },
-  { id: 'archive', title: '7. 归档与变更' },
-  { id: 'export', title: '8. 导出 Excel' },
-  { id: 'report', title: '9. 全量详细方案' },
-  { id: 'masterdata', title: '10. 主数据维护' },
-  { id: 'faq', title: '11. 常见问题' },
+  { id: 'export', title: '6. 导出 Excel' },
+  { id: 'faq', title: '7. 常见问题' },
 ];
 </script>
 
@@ -32,8 +26,8 @@ const toc = [
   <div class="tutorial-page">
     <div class="tutorial-hero">
       <div>
-        <h2>PackSubmit 使用教程</h2>
-        <p>从登录、填报、评审到归档与导出，按角色说明每一步操作。</p>
+        <h2>PackSubmit 用户使用教程</h2>
+        <p>面向包装方案填报与查询用户，从登录、填报到导出确认单。管理员配置功能不在本教程范围。</p>
       </div>
       <el-tag type="info" effect="plain">前端 v{{ versionInfo.version }}</el-tag>
     </div>
@@ -82,7 +76,7 @@ const toc = [
             <li>支持按关键词（方案编号 / 零件名称 / 零件号）、零件号模糊、客户、供应商、项目车型筛选。</li>
             <li>「状态」支持多选；还可按是否带托盘、日期字段（创建 / 提交 / 评审 / 归档）+ 日期区间筛选。</li>
             <li>点击「零件号」或「零件名称」进入方案详情。</li>
-            <li>操作列按钮按角色与方案状态显示：编辑、提交评审、撤回、评审、发起变更、删除、导出。</li>
+            <li>操作列按钮根据方案状态显示：编辑、提交评审、撤回、删除、导出。</li>
           </ol>
           <figure>
             <el-image :src="shots.proposals" :preview-src-list="[shots.proposals]" fit="contain" class="shot" />
@@ -95,8 +89,8 @@ const toc = [
           <ol class="steps">
             <li>头部展示「项目车型 · 零件号 · 零件名称」、状态与版本号。</li>
             <li>基本信息、客户 / 供应商资料、包装信息、托盘信息、四类图片、流程日志和版本记录分区展示。</li>
-            <li>右上角按权限显示：返回列表、编辑、提交评审、撤回、评审、发起变更、删除、导出确认单。</li>
-            <li>状态为「草稿」或「驳回」时可编辑；「待评审」时可撤回；「评审通过」后可归档。</li>
+            <li>右上角显示：返回列表、编辑、提交评审、撤回、删除、导出确认单；按钮会根据方案状态自动显示或隐藏。</li>
+            <li>「草稿」或「驳回」时可编辑；「待评审」时可撤回；「评审通过」或「已归档」后只读，可导出确认单。</li>
           </ol>
           <figure>
             <el-image :src="shots.detail" :preview-src-list="[shots.detail]" fit="contain" class="shot" />
@@ -143,28 +137,8 @@ const toc = [
           </figure>
         </section>
 
-        <section id="review" class="tutorial-section">
-          <h3>6. 评审方案（评审员 / 管理员）</h3>
-          <ol class="steps">
-            <li>供应商提交后，方案状态变为「待评审」。</li>
-            <li>评审员打开方案详情，点击「评审」。</li>
-            <li>选择「通过」或「驳回」，填写评审意见后确认。</li>
-            <li>驳回的方案回到供应商侧修改，修改后可重新提交。</li>
-            <li>评审通过后，管理员可执行归档。</li>
-          </ol>
-        </section>
-
-        <section id="archive" class="tutorial-section">
-          <h3>7. 归档与变更（管理员）</h3>
-          <ol class="steps">
-            <li>「包装方案 → 全量方案」可勾选多条已通过方案，点击「批量归档」。</li>
-            <li>已归档方案可点击「发起变更」，系统生成版本 +1 的新草稿，旧版本保留。</li>
-            <li>变更版本归档生效后，原方案自动置为「已归档-已变更-作废」，新旧两版均可追溯。</li>
-          </ol>
-        </section>
-
         <section id="export" class="tutorial-section">
-          <h3>8. 导出 Excel 确认单</h3>
+          <h3>6. 导出 Excel 确认单</h3>
           <ol class="steps">
             <li>方案详情页点击「导出确认单」，或在列表操作列点击「导出」。</li>
             <li>导出使用标准模板，自动填入方案字段、尺寸、托盘信息、四类图片和包装说明。</li>
@@ -173,37 +147,8 @@ const toc = [
           </ol>
         </section>
 
-        <section id="report" class="tutorial-section">
-          <h3>9. 全量详细方案（管理员）</h3>
-          <ol class="steps">
-            <li>左侧「系统管理 → 全量详细方案」进入报表。</li>
-            <li>筛选条件与方案列表一致，单页最多 500 条。</li>
-            <li>点击「列设置」可勾选需要展示的字段，配置保存在当前浏览器。</li>
-            <li>表头边界可拖拽调整列宽，刷新后保持；列设置中可恢复默认列宽。</li>
-            <li>点击「导出明细」会显示加载进度，导出当前筛选条件下的全部字段。</li>
-          </ol>
-          <figure>
-            <el-image :src="shots.report" :preview-src-list="[shots.report]" fit="contain" class="shot" />
-            <figcaption>图 8：全量详细方案报表</figcaption>
-          </figure>
-        </section>
-
-        <section id="masterdata" class="tutorial-section">
-          <h3>10. 主数据维护（管理员）</h3>
-          <ol class="steps">
-            <li>「系统管理」下维护用户、客户、供应商、零件号。</li>
-            <li>客户 / 供应商 / 零件号支持 Excel 导入和名称查重；删除为软删，名称会释放以便重新创建。</li>
-            <li>零件号按「供应商 + 零件号」维护；导入零件号后，如无有效方案会自动生成草稿。</li>
-            <li>修改客户 / 供应商 / 零件名称会同步相关方案快照，历史日志可在页面内查看。</li>
-          </ol>
-          <figure>
-            <el-image :src="shots.masterdata" :preview-src-list="[shots.masterdata]" fit="contain" class="shot" />
-            <figcaption>图 9：主数据维护页面</figcaption>
-          </figure>
-        </section>
-
         <section id="faq" class="tutorial-section">
-          <h3>11. 常见问题</h3>
+          <h3>7. 常见问题</h3>
           <el-collapse>
             <el-collapse-item title="为什么「规格尺寸」不能填写？" name="spec">
               规格尺寸由「包装箱外尺寸」自动计算，值形如 <code>1000*700*800mm</code>，不需要也不能手工填写。
@@ -225,9 +170,6 @@ const toc = [
             </el-collapse-item>
             <el-collapse-item title="页面显示异常或本地配置错乱？" name="cache">
               点击右上角用户名 →「清理缓存」，会清除列设置、列宽等本地配置并自动刷新，不会退出登录。
-            </el-collapse-item>
-            <el-collapse-item title="变更后原方案去哪了？" name="change">
-              原方案保留为「已归档-已变更-作废」，新版本为独立记录，可在详情页通过「变更来源 / 变更中」互相跳转。
             </el-collapse-item>
           </el-collapse>
         </section>
