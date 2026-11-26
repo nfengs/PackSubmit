@@ -127,21 +127,22 @@ async function exportExcel() {
     <template v-if="data">
       <div class="page-card">
         <div class="page-toolbar">
-          <el-button @click="router.push('/proposals')" text>返回列表</el-button>
           <h2 style="margin: 0; font-size: 18px">{{ detailTitle }}</h2>
           <el-tag :type="STATUS_TAG[data.status]">{{ data.status_label || STATUS_TEXT[data.status] }}</el-tag>
           <el-tag type="info" effect="plain">V{{ data.version }}</el-tag>
-          <div class="spacer"></div>
+          <el-button @click="router.push('/proposals')">返回列表</el-button>
 
-          <el-button v-if="permissions.edit" type="primary" @click="router.push(`/proposals/${data.id}/edit`)">
-            编辑
-          </el-button>
-          <el-button v-if="permissions.submit" type="success" @click="submit">提交评审</el-button>
-          <el-button v-if="permissions.withdraw" @click="withdraw">撤回</el-button>
-          <el-button v-if="permissions.review" type="warning" @click="reviewVisible = true">评审</el-button>
-          <el-button v-if="permissions.change" type="primary" plain @click="change">发起变更</el-button>
-          <el-button v-if="permissions.delete" type="danger" plain @click="remove">删除</el-button>
-          <el-button v-if="permissions.export" @click="exportExcel">导出确认单</el-button>
+          <div class="toolbar-actions">
+            <el-button v-if="permissions.edit" type="primary" @click="router.push(`/proposals/${data.id}/edit`)">
+              编辑
+            </el-button>
+            <el-button v-if="permissions.submit" type="success" @click="submit">提交评审</el-button>
+            <el-button v-if="permissions.withdraw" @click="withdraw">撤回</el-button>
+            <el-button v-if="permissions.review" type="warning" @click="reviewVisible = true">评审</el-button>
+            <el-button v-if="permissions.change" type="primary" plain @click="change">发起变更</el-button>
+            <el-button v-if="permissions.delete" type="danger" plain @click="remove">删除</el-button>
+            <el-button v-if="permissions.export" @click="exportExcel">导出确认单</el-button>
+          </div>
         </div>
 
         <el-alert v-if="data.status === 5" type="error" :closable="false" show-icon style="margin-bottom: 12px"
@@ -313,3 +314,17 @@ async function exportExcel() {
     </template>
   </div>
 </template>
+
+<style scoped>
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.toolbar-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+</style>
