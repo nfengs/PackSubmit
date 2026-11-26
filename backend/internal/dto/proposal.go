@@ -16,7 +16,10 @@ type ProposalFields struct {
 	Contact       string `json:"contact" binding:"max=50"`
 	Phone         string `json:"phone" binding:"max=30"`
 	SupplierEmail string `json:"supplier_email" binding:"max=100"`
-	SupplierFax   string `json:"supplier_fax" binding:"max=30"`
+
+	// 供应商地址允许用户自行填写，留空时回退为供应商档案地址
+	SupplierAddress string `json:"supplier_address" binding:"max=255"`
+	SupplierFax     string `json:"supplier_fax" binding:"max=30"`
 
 	ProjectModel string `json:"project_model" binding:"max=100"`
 	PartNo       string `json:"part_no" binding:"max=100"`

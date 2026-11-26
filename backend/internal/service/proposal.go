@@ -686,7 +686,12 @@ func (s *ProposalService) applyInput(tx *gorm.DB, p *model.Proposal, input *dto.
 	p.SupplierID = supplier.ID
 	p.SupplierName = supplier.Name
 	p.SupplierCode = supplier.Code
-	p.SupplierAddress = supplier.Address
+
+	// 供应商地址以用户填写为准，留空时回退到供应商档案地址
+	p.SupplierAddress = strings.TrimSpace(input.SupplierAddress)
+	if p.SupplierAddress == "" {
+		p.SupplierAddress = supplier.Address
+	}
 
 	// 零件号必须在该供应商的指定零件号清单内；历史单据沿用原零件号时放行
 	partNo := strings.TrimSpace(input.PartNo)

@@ -40,6 +40,7 @@ const form = reactive({
   phone: '',
   supplier_email: '',
   supplier_fax: '',
+  supplier_address: '',
   part_no: '',
   part_material: '',
   pack_box_no: '',
@@ -167,6 +168,7 @@ function payload() {
     phone: form.phone,
     supplier_email: form.supplier_email,
     supplier_fax: form.supplier_fax,
+    supplier_address: form.supplier_address,
     project_model: detail.value?.project_model || '',
     part_no: form.part_no,
     part_name: detail.value?.part_name || '',
@@ -351,7 +353,7 @@ function onImageRemoved(attachment) {
             <el-input :model-value="detail.supplier_code" disabled />
           </el-form-item>
           <el-form-item label="供应商地址">
-            <el-input :model-value="detail.supplier_address" disabled />
+            <el-input v-model="form.supplier_address" maxlength="255" placeholder="请填写供应商地址" />
           </el-form-item>
           <el-form-item label="联系人">
             <el-select v-model="form.contact" filterable allow-create default-first-option clearable
