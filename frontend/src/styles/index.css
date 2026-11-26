@@ -161,6 +161,18 @@ a {
   flex: 1;
 }
 
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.toolbar-actions .el-button + .el-button {
+  margin-left: 0;
+}
+
 .muted {
   color: var(--ps-muted);
 }

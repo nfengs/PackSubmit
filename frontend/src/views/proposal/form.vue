@@ -296,17 +296,16 @@ function onImageRemoved(attachment) {
   <div v-loading="loading">
     <div v-if="detail" class="page-card">
       <div class="page-toolbar">
-        <el-button text @click="router.push(`/proposals/${proposalId}`)">返回详情</el-button>
         <h2 style="margin: 0; font-size: 18px">编辑方案 {{ detailTitle }}</h2>
         <el-tag type="info" effect="plain">V{{ detail.version }}</el-tag>
-        <div class="spacer"></div>
-        <el-button :disabled="!canEdit" @click="openCopy">复制其他方案</el-button>
-        <el-button :disabled="!canEdit" :loading="saving" @click="save(false)">保存草稿</el-button>
-        <el-button type="primary" :disabled="!canEdit" :loading="saving" @click="save(true)">保存并提交</el-button>
-      </div>
+        <el-button @click="router.push(`/proposals/${proposalId}`)">返回详情</el-button>
 
-      <el-alert type="info" :closable="false" show-icon style="margin-bottom: 14px"
-        title="规格尺寸（由包装箱外尺寸计算）、每托盘箱数/零件数量与填写日期由系统自动计算，无需手工填写。" />
+        <div class="toolbar-actions">
+          <el-button :disabled="!canEdit" @click="openCopy">复制其他方案</el-button>
+          <el-button :disabled="!canEdit" :loading="saving" @click="save(false)">保存草稿</el-button>
+          <el-button type="primary" :disabled="!canEdit" :loading="saving" @click="save(true)">保存并提交</el-button>
+        </div>
+      </div>
 
       <el-form label-width="130px" label-position="right">
         <section class="form-section">

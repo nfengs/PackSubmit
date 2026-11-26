@@ -314,17 +314,3 @@ async function exportExcel() {
     </template>
   </div>
 </template>
-
-<style scoped>
-.toolbar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.toolbar-actions :deep(.el-button + .el-button) {
-  margin-left: 0;
-}
-</style>
