@@ -159,6 +159,7 @@ func serveStatic(engine *gin.Engine, dir string) {
 	}
 
 	engine.Static("/assets", filepath.Join(dir, "assets"))
+	engine.Static("/tutorial", filepath.Join(dir, "tutorial"))
 	engine.StaticFile("/favicon.ico", filepath.Join(dir, "favicon.ico"))
 
 	engine.NoRoute(func(c *gin.Context) {
