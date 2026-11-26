@@ -3,6 +3,11 @@
 > 面向汽车零部件供应链的「包装确认单」在线填报、评审、归档与变更管理系统。
 > 本仓库已由 ThinkPHP 重构为 **Go（Gin + GORM）+ Vue 3 + Element Plus**，PHP 代码已移除。
 
+延伸文档：
+
+- [项目实现总结](docs/PROJECT_SUMMARY.md)：架构、模块、业务规则、问题与解决
+- [测试报告](docs/TEST_REPORT.md)：61 项测试用例、缺陷与生产冒烟结果
+
 ---
 
 ## 一、项目定位与解决的痛点
@@ -316,7 +321,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 | GET/POST | `/admin/parts`、`/admin/parts/template`、`/admin/parts/import` | 零件号列表 / 模板 / 导入（自动生成草稿） |
 | POST | `/admin/parts/batch-preview`、`/admin/parts/batch-update` | 批量修改预览 / 二次确认提交 |
 | PUT/DELETE | `/admin/parts/{id}`、`GET /admin/parts/{id}/logs` | 行内修改 / 删除 / 维护日志 |
-| GET | `/admin/proposals/detail` | 全量详细方案（52 字段明细，单页上限 500，支持多条件筛选） |
+| GET | `/admin/proposals/detail` | 全量详细方案（51 字段明细，单页上限 500，支持多条件筛选） |
 | POST | `/admin/proposals/archive` | 批量归档（变更归档时自动作废原方案） |
 | GET | `/admin/audit-logs` | 全局审计日志 |
 
@@ -457,7 +462,7 @@ PS_DB_PASSWORD=*** go run ./cmd/migrate-legacy -config configs/config.yaml
 
 已完成（第三阶段）：
 
-1. 「全量详细方案」：52 字段明细、多条件筛选、列设置（本地持久化）、全字段 xlsx 导出。
+1. 「全量详细方案」：51 字段明细、多条件筛选、列设置（本地持久化）、全字段 xlsx 导出。
 2. 旧库迁移工具 `cmd/migrate-legacy`：ULID 映射、供应商/客户/用户关联转换、附件复制、日志迁移，支持 `-dry-run`。
 3. 报表列宽拖拽与本地持久化、导出分页进度提示；侧边栏用户菜单新增「清理缓存」。
 

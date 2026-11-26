@@ -64,7 +64,18 @@ func OKPage(c *gin.Context, list any, total int64, page, pageSize int) {
 }
 
 func Fail(c *gin.Context, code int, msg string) {
-	c.JSON(http.StatusOK, Body{Code: code, Message: msg})
+	status := http.StatusOK
+
+	switch code {
+	case CodeUnauthorized:
+		status = http.StatusUnauthorized
+	case CodeForbidden:
+		status = http.StatusForbidden
+	case CodeTooMany:
+		status = http.StatusTooManyRequests
+	}
+
+	c.JSON(status, Body{Code: code, Message: msg})
 }
 
 // Error 统一错误出口：401/403 对齐 HTTP 状态码，其余业务错误保持 200
