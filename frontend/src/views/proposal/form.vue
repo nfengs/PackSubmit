@@ -422,19 +422,19 @@ function onImageRemoved(attachment) {
           <el-form-item label="存放数量(件/箱)">
             <el-input-number v-model="form.packing_qty" :min="0" :precision="0" style="width: 100%" />
           </el-form-item>
-          <el-form-item label="包装箱是否返回">
+          <el-form-item label="包装箱是否返回" class="field-wide">
             <el-radio-group v-model="form.returnable">
               <el-radio :value="1">是</el-radio>
               <el-radio :value="0">否</el-radio>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="内衬是否返回">
+          <el-form-item label="内衬是否返回" class="field-wide">
             <el-radio-group v-model="form.dunnage_returnable">
               <el-radio :value="1">是</el-radio>
               <el-radio :value="0">否</el-radio>
             </el-radio-group>
           </el-form-item>
-          <el-form-item label="是否带托盘交付">
+          <el-form-item label="是否带托盘交付" class="field-wide">
             <el-radio-group v-model="form.with_pallet">
               <el-radio :value="1">是</el-radio>
               <el-radio :value="0">否</el-radio>
