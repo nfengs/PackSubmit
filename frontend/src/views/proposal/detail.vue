@@ -32,6 +32,13 @@ const imageFailed = ref({});
 const reviewVisible = ref(false);
 
 const permissions = computed(() => data.value?.permissions || {});
+const detailTitle = computed(() => {
+  const parts = [data.value?.project_model, data.value?.part_no, data.value?.part_name]
+    .map((item) => String(item || '').trim())
+    .filter(Boolean);
+
+  return parts.length ? parts.join(' · ') : '-';
+});
 const otherAttachments = computed(
   () => (data.value?.attachments || []).filter((item) => item.attach_type === 'attachment'),
 );
@@ -127,7 +134,7 @@ async function exportExcel() {
       <div class="page-card">
         <div class="page-toolbar">
           <el-button @click="router.push('/proposals')" text>返回列表</el-button>
-          <h2 style="margin: 0; font-size: 18px">{{ data.proposal_no }}</h2>
+          <h2 style="margin: 0; font-size: 18px">{{ detailTitle }}</h2>
           <el-tag :type="STATUS_TAG[data.status]">{{ data.status_label || STATUS_TEXT[data.status] }}</el-tag>
           <el-tag type="info" effect="plain">V{{ data.version }}</el-tag>
           <div class="spacer"></div>
