@@ -27,6 +27,8 @@ const router = useRouter();
 const loading = ref(false);
 const data = ref(null);
 const imageUrls = ref({});
+const imageLoading = ref({});
+const imageFailed = ref({});
 const reviewVisible = ref(false);
 
 const permissions = computed(() => data.value?.permissions || {});
@@ -45,31 +47,49 @@ async function load() {
 
   try {
     data.value = await getProposal(route.params.id);
-    await loadImages();
   } finally {
     loading.value = false;
   }
+
+  // 先渲染页面，图片在后台异步加载，避免整页被图片下载阻塞
+  loadImages();
+}
+
+function resetImageState() {
+  Object.values(imageUrls.value).forEach((url) => {
+    if (url) URL.revokeObjectURL(url);
+  });
+
+  imageUrls.value = {};
+  imageLoading.value = {};
+  imageFailed.value = {};
 }
 
 async function loadImages() {
-  Object.values(imageUrls.value).forEach((url) => URL.revokeObjectURL(url));
-  imageUrls.value = {};
+  resetImageState();
 
-  for (const slot of IMAGE_SLOTS) {
-    const attachment = (data.value?.attachments || []).find((item) => item.attach_type === slot.type);
-    if (!attachment) continue;
+  const attachments = data.value?.attachments || [];
+
+  const tasks = IMAGE_SLOTS.map(async (slot) => {
+    const attachment = attachments.find((item) => item.attach_type === slot.type);
+    if (!attachment) return;
+
+    imageLoading.value = { ...imageLoading.value, [slot.type]: true };
 
     try {
-      imageUrls.value[slot.type] = await fetchAttachmentBlob(attachment.id, 'preview');
+      const url = await fetchAttachmentBlob(attachment.id, 'preview');
+      imageUrls.value = { ...imageUrls.value, [slot.type]: url };
     } catch (e) {
-      imageUrls.value[slot.type] = '';
+      imageFailed.value = { ...imageFailed.value, [slot.type]: true };
+    } finally {
+      imageLoading.value = { ...imageLoading.value, [slot.type]: false };
     }
-  }
+  });
+
+  await Promise.allSettled(tasks);
 }
 
-onBeforeUnmount(() => {
-  Object.values(imageUrls.value).forEach((url) => URL.revokeObjectURL(url));
-});
+onBeforeUnmount(resetImageState);
 
 onMounted(load);
 
@@ -226,13 +246,21 @@ async function exportExcel() {
           <div v-for="slot in IMAGE_SLOTS" :key="slot.type" class="image-slot">
             <div class="slot-title">
               <span>{{ slot.label }}</span>
-              <el-tag v-if="imageUrls[slot.type]" size="small" type="success" effect="plain">已上传</el-tag>
+              <el-tag v-if="imageLoading[slot.type]" size="small" type="warning" effect="plain">加载中</el-tag>
+              <el-tag v-else-if="imageUrls[slot.type]" size="small" type="success" effect="plain">已上传</el-tag>
+              <el-tag v-else-if="imageFailed[slot.type]" size="small" type="danger" effect="plain">加载失败</el-tag>
               <el-tag v-else size="small" type="info" effect="plain">未上传</el-tag>
             </div>
             <div class="preview">
               <el-image v-if="imageUrls[slot.type]" :src="imageUrls[slot.type]"
-                :preview-src-list="[imageUrls[slot.type]]" preview-teleported fit="contain"
+                :preview-src-list="[imageUrls[slot.type]]" preview-teleported fit="contain" lazy
                 style="width: 100%; height: 100%" />
+              <span v-else-if="imageLoading[slot.type]" class="muted" style="font-size: 12px">
+                图片加载中…
+              </span>
+              <span v-else-if="imageFailed[slot.type]" class="muted" style="font-size: 12px">
+                图片加载失败
+              </span>
               <span v-else class="muted" style="font-size: 12px">暂无图片</span>
             </div>
           </div>
