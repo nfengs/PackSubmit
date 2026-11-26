@@ -92,6 +92,12 @@ function focusSlot() {
 function onPaste(event) {
   if (!props.editable || uploading.value) return;
 
+  // 已有图片时不允许粘贴替换，必须先删除
+  if (hasAttachment.value) {
+    ElMessage.warning('该图片位已上传，请先删除后再粘贴');
+    return;
+  }
+
   const clipboard = event.clipboardData;
   if (!clipboard) return;
 
