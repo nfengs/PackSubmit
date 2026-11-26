@@ -34,17 +34,15 @@ var clearCells = []string{
 	"Q54",
 }
 
-// 图片占位：锚点、附件类型、最大宽高（px）
+// 图片占位：锚点、附件类型；尺寸与位置按模板单元格实时计算
 var imageSlots = []struct {
 	Anchor     string
 	AttachType string
-	MaxWidth   int
-	MaxHeight  int
 }{
-	{"DK6", model.AttachPart, 520, 138},
-	{"E26", model.AttachInner, 520, 230},
-	{"AR26", model.AttachFinal, 470, 300},
-	{"H40", model.AttachPackaging, 520, 230},
+	{"DK6", model.AttachPart},
+	{"E26", model.AttachInner},
+	{"AR26", model.AttachFinal},
+	{"H40", model.AttachPackaging},
 }
 
 func isImageSlot(cell string) bool {
@@ -228,20 +226,42 @@ func (s *ExportService) Excel(proposal *model.Proposal) ([]byte, string, error) 
 			continue
 		}
 
-		scale := math.Min(float64(slot.MaxWidth)/float64(cfg.Width), float64(slot.MaxHeight)/float64(cfg.Height))
+		areaWidth, areaHeight, err := pictureArea(book, sheet, slot.Anchor)
+		if err != nil {
+			continue
+		}
+
+		usableWidth := float64(areaWidth) - picturePadding*2
+		usableHeight := float64(areaHeight) - picturePadding*2
+
+		scale := math.Min(usableWidth/float64(cfg.Width), usableHeight/float64(cfg.Height))
+		if scale <= 0 {
+			continue
+		}
+
+		scaledWidth := float64(cfg.Width) * scale
+		scaledHeight := float64(cfg.Height) * scale
+
+		offsetX := picturePadding + (usableWidth-scaledWidth)/2
+		offsetY := picturePadding + (usableHeight-scaledHeight)/2
+
+		anchor, cellOffsetX, cellOffsetY, err := placePicture(book, sheet, slot.Anchor, offsetX, offsetY)
+		if err != nil {
+			continue
+		}
 
 		picture := &excelize.Picture{
 			Extension: "." + format,
 			File:      data,
 			Format: &excelize.GraphicOptions{
-				OffsetX: 4,
-				OffsetY: 6,
+				OffsetX: cellOffsetX,
+				OffsetY: cellOffsetY,
 				ScaleX:  scale,
 				ScaleY:  scale,
 			},
 		}
 
-		if err := book.AddPictureFromBytes(sheet, slot.Anchor, picture); err != nil {
+		if err := book.AddPictureFromBytes(sheet, anchor, picture); err != nil {
 			continue
 		}
 	}
