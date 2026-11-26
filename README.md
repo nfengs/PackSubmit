@@ -346,6 +346,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 - 图片用 `image.DecodeConfig` 按内容识别真实格式，改后缀伪装被拒。
 - 每个图片位只允许 1 张。
 - 内容 MD5 去重：只复用「物理文件仍存在」的记录；删除按 `file_path` 引用计数，最后一条引用删除时才删文件。
+- 编辑页四个图片位支持 **Ctrl/⌘+V 直接粘贴**：截图或从文件管理器复制的 png/jpg 文件均可，等同于点击上传；粘贴前点击目标图片框即可定位到该槽位。
 - 物理目录 `backend/storage/attachments/YYYYMM/`（Web 根目录外），路径解析强制校验前缀、拒绝 `..`。
 - 配置 `openlist.base_url` 后切换到 OpenList / AList v3 存储：按 `root/YYYYMM/<ULID>.<ext>` 写入（生产账号 `package_submit` 的 `root=/`，其根即原 `package_submit` 目录），新增 / 判存 / 删除都走 OpenList API。游客访问关闭后不再使用 `public_base` 直链：每次下载通过 `/api/fs/get` 取 5 分钟签名 `raw_url` 并 302 跳转；预览由后端用签名链接取回内容后按 MIME 内联输出；Excel 导出同样走签名链接读取。`base_url` 留空时保持本地磁盘模式，方便开发。
 

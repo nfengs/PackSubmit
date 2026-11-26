@@ -18,6 +18,7 @@ const emit = defineEmits(['changed', 'removed']);
 const uploading = ref(false);
 const previewUrl = ref('');
 const previewVisible = ref(false);
+const slotRef = ref(null);
 
 const hasAttachment = computed(() => !!props.attachment);
 
@@ -82,10 +83,52 @@ async function remove() {
 function openPreview() {
   if (previewUrl.value) previewVisible.value = true;
 }
+
+function focusSlot() {
+  if (props.editable) slotRef.value?.focus();
+}
+
+// 支持 Ctrl/⌘+V 粘贴截图或从文件管理器复制的图片文件
+function onPaste(event) {
+  if (!props.editable || uploading.value) return;
+
+  const clipboard = event.clipboardData;
+  if (!clipboard) return;
+
+  let file = null;
+
+  for (const item of clipboard.items || []) {
+    if (item.kind === 'file' && item.type.startsWith('image/')) {
+      file = item.getAsFile();
+      if (file) break;
+    }
+  }
+
+  if (!file && clipboard.files?.length) {
+    file = Array.from(clipboard.files).find((item) => item.type.startsWith('image/')) || null;
+  }
+
+  if (!file) {
+    ElMessage.warning('剪贴板中没有图片');
+    return;
+  }
+
+  event.preventDefault();
+
+  const type = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : '';
+
+  if (!type) {
+    ElMessage.warning('仅支持粘贴 png、jpg 格式的图片');
+    return;
+  }
+
+  const named = new File([file], `粘贴图片-${Date.now()}.${type}`, { type: file.type });
+  doUpload({ file: named });
+}
 </script>
 
 <template>
-  <div class="image-slot">
+  <div ref="slotRef" class="image-slot" :tabindex="editable ? 0 : undefined" @paste="onPaste" @click="focusSlot">
     <div class="slot-title">
       <span>{{ label }}</span>
       <el-tag v-if="hasAttachment" size="small" type="success" effect="plain">已上传</el-tag>
@@ -106,8 +149,26 @@ function openPreview() {
       <el-button v-if="hasAttachment" size="small" type="danger" plain @click="remove">删除</el-button>
     </div>
 
+    <div v-if="editable" class="paste-hint">
+      可直接 Ctrl/⌘+V 粘贴截图或复制的图片文件
+    </div>
+
     <el-dialog v-model="previewVisible" :title="label" width="760px" append-to-body>
       <img v-if="previewUrl" :src="previewUrl" style="width: 100%" />
     </el-dialog>
   </div>
 </template>
+
+<style scoped>
+.image-slot:focus {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
+.paste-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  line-height: 1.5;
+}
+</style>
