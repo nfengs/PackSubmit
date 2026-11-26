@@ -3,6 +3,6 @@ package version
 
 // 后端版本号与发布时间（北京时间）
 var (
-	Version    = "1.0.20"
-	ReleasedAt = "2026-11-25 16:33:09"
+	Version    = "1.0.22"
+	ReleasedAt = "2026-11-26 18:42:29"
 )

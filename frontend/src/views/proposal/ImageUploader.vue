@@ -150,7 +150,7 @@ function onPaste(event) {
     </div>
 
     <div v-if="editable" class="paste-hint">
-      可直接 Ctrl/⌘+V 粘贴截图或复制的图片文件
+      可直接 Ctrl/⌘+V 粘贴；支持 png/jpg，统一保存为 png，单张 ≤ 2MB（超出自动压缩）
     </div>
 
     <el-dialog v-model="previewVisible" :title="label" width="760px" append-to-body>

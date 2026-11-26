@@ -343,7 +343,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 **4. 附件**
 
 - 白名单 `pdf/dwg/xlsx/docx/png/jpg`，单文件 ≤ 10MB。
-- 图片用 `image.DecodeConfig` 按内容识别真实格式，改后缀伪装被拒。
+- 图片按内容识别真实格式（改后缀伪装被拒），**统一转成 PNG（保留 alpha 透明），单张保存 ≤ 2MB**；超过 2MB 时逐级等比缩小后重新编码，源文件上限 20MB。非图片附件仍为 10MB。
 - 每个图片位只允许 1 张。
 - 内容 MD5 去重：只复用「物理文件仍存在」的记录；删除按 `file_path` 引用计数，最后一条引用删除时才删文件。
 - 编辑页四个图片位支持 **Ctrl/⌘+V 直接粘贴**：截图或从文件管理器复制的 png/jpg 文件均可，等同于点击上传；粘贴前点击目标图片框即可定位到该槽位。

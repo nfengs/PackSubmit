@@ -123,13 +123,19 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 		return nil, false, resp.Biz("附件类型不正确")
 	}
 
+	fileName := header.Filename
 	ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(header.Filename), "."))
 	if _, ok := allowedExt[ext]; !ok {
 		return nil, false, resp.Biz("仅支持 pdf、dwg、xlsx、docx、png、jpg 格式")
 	}
 
-	if header.Size > maxFileSize {
-		return nil, false, resp.Biz("单个文件不能超过 10MB")
+	limit := int64(maxFileSize)
+	if isImageExt(ext) {
+		limit = maxImageInputSize
+	}
+
+	if header.Size > limit {
+		return nil, false, resp.Biz(uploadLimitMessage(ext))
 	}
 
 	if isImageType(attachType) && !isImageExt(ext) {
@@ -142,7 +148,7 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 	}
 	defer file.Close()
 
-	data, err := io.ReadAll(io.LimitReader(file, maxFileSize+1))
+	data, err := io.ReadAll(io.LimitReader(file, limit+1))
 	if err != nil {
 		return nil, false, resp.Biz("读取上传文件失败")
 	}
@@ -151,27 +157,37 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 		return nil, false, resp.Biz("上传文件为空")
 	}
 
-	if len(data) > maxFileSize {
-		return nil, false, resp.Biz("单个文件不能超过 10MB")
+	if int64(len(data)) > limit {
+		return nil, false, resp.Biz(uploadLimitMessage(ext))
 	}
 
 	mimeType := "application/octet-stream"
 
-	// 图片按文件内容识别真实格式，改后缀伪装会被拒绝
+	// 图片按内容识别真实格式，统一转成 PNG（保留透明），并压缩到 2MB 内
 	if _, ok := imageExt[ext]; ok {
-		cfg, format, err := image.DecodeConfig(bytes.NewReader(data))
+		cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
 		if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
 			return nil, false, resp.Biz("文件内容不是有效的图片，仅支持 png、jpg 格式")
 		}
 
-		switch format {
-		case "png":
-			ext, mimeType = "png", "image/png"
-		case "jpeg":
-			ext, mimeType = "jpg", "image/jpeg"
-		default:
+		if cfg.Width*cfg.Height > maxImagePixels {
+			return nil, false, resp.Biz("图片分辨率过大，请压缩后再上传")
+		}
+
+		img, _, err := image.Decode(bytes.NewReader(data))
+		if err != nil {
 			return nil, false, resp.Biz("文件内容不是有效的图片，仅支持 png、jpg 格式")
 		}
+
+		encoded, err := encodePNGWithinLimit(img, maxImageSize)
+		if err != nil {
+			return nil, false, resp.New(resp.CodeBiz, err.Error())
+		}
+
+		data = encoded
+		ext = "png"
+		mimeType = "image/png"
+		fileName = pngFileName(header.Filename)
 	}
 
 	var proposal *model.Proposal
@@ -252,7 +268,7 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 		ID:         ulidx.New(),
 		AttachType: attachType,
 		UploadedBy: user.ID,
-		FileName:   header.Filename,
+		FileName:   fileName,
 		FilePath:   relativePath,
 		FileExt:    ext,
 		FileSize:   int64(len(data)),
@@ -458,4 +474,12 @@ func isImageExt(ext string) bool {
 	_, ok := imageExt[ext]
 
 	return ok
+}
+
+func uploadLimitMessage(ext string) string {
+	if isImageExt(ext) {
+		return fmt.Sprintf("单个图片不能超过 %dMB", maxImageInputSize>>20)
+	}
+
+	return "单个文件不能超过 10MB"
 }
