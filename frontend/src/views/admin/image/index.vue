@@ -25,8 +25,12 @@ const categories = [
 const query = reactive({
   page: 1,
   page_size: 20,
-  keyword: '',
   attach_type: '',
+  project_model: '',
+  part_no: '',
+  part_name: '',
+  supplier_name: '',
+  file_name: '',
 });
 
 function clearThumbs() {
@@ -59,8 +63,12 @@ async function load() {
     const data = await getImageLibrary({
       page: query.page,
       page_size: query.page_size,
-      keyword: query.keyword || undefined,
       attach_type: query.attach_type || undefined,
+      project_model: query.project_model || undefined,
+      part_no: query.part_no || undefined,
+      part_name: query.part_name || undefined,
+      supplier_name: query.supplier_name || undefined,
+      file_name: query.file_name || undefined,
     });
 
     rows.value = data.list || [];
@@ -76,7 +84,13 @@ function search() {
   load();
 }
 
-function changeCategory() {
+function reset() {
+  query.attach_type = '';
+  query.project_model = '';
+  query.part_no = '';
+  query.part_name = '';
+  query.supplier_name = '';
+  query.file_name = '';
   query.page = 1;
   load();
 }
@@ -102,16 +116,23 @@ onBeforeUnmount(clearThumbs);
       <h2 style="margin: 0; font-size: 18px">图片库</h2>
       <el-tag type="info" effect="plain">仅管理员可见</el-tag>
       <div class="spacer"></div>
-      <el-input v-model="query.keyword" placeholder="文件名 / 项目车型 / 零件号 / 零件名称" clearable
-        style="width: 300px" @keyup.enter="search" @clear="search" />
+      <el-button @click="reset">重置</el-button>
       <el-button type="primary" @click="search">查询</el-button>
     </div>
 
-    <el-radio-group v-model="query.attach_type" style="margin-bottom: 14px" @change="changeCategory">
-      <el-radio-button v-for="item in categories" :key="item.value" :value="item.value">
-        {{ item.label }}
-      </el-radio-button>
-    </el-radio-group>
+    <div class="filters">
+      <el-select v-model="query.attach_type" placeholder="图片分类" clearable style="width: 150px" @change="search">
+        <el-option v-for="item in categories" :key="item.value" :label="item.label" :value="item.value" />
+      </el-select>
+      <el-input v-model="query.project_model" placeholder="项目车型" clearable
+        @keyup.enter="search" />
+      <el-input v-model="query.part_no" placeholder="零件号" clearable @keyup.enter="search" />
+      <el-input v-model="query.part_name" placeholder="零件名称" clearable @keyup.enter="search" />
+      <el-input v-model="query.supplier_name" placeholder="供应商" clearable class="supplier-filter"
+        @keyup.enter="search" />
+      <el-input v-model="query.file_name" placeholder="文件名" clearable class="file-filter"
+        @keyup.enter="search" />
+    </div>
 
     <div v-loading="loading" class="image-grid">
       <div v-for="row in rows" :key="row.id" class="image-card">
@@ -160,6 +181,25 @@ onBeforeUnmount(clearThumbs);
 </template>
 
 <style scoped>
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.filters .el-input {
+  width: 160px;
+}
+
+.filters .supplier-filter {
+  width: 190px;
+}
+
+.filters .file-filter {
+  width: 220px;
+}
+
 .image-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));

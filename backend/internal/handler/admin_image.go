@@ -13,9 +13,14 @@ func (h *Handler) AdminImages(c *gin.Context) {
 	page, size := pageParams(c)
 
 	items, total, err := h.Images.List(service.ImageLibraryFilter{
-		Page:       service.Page{Page: page, PageSize: size},
-		Keyword:    c.Query("keyword"),
-		AttachType: c.Query("attach_type"),
+		Page:         service.Page{Page: page, PageSize: size},
+		Keyword:      c.Query("keyword"),
+		AttachType:   c.Query("attach_type"),
+		ProjectModel: c.Query("project_model"),
+		PartNo:       c.Query("part_no"),
+		PartName:     c.Query("part_name"),
+		SupplierName: c.Query("supplier_name"),
+		FileName:     c.Query("file_name"),
 	})
 	if err != nil {
 		resp.Error(c, err)

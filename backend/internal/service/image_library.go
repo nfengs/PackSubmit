@@ -28,9 +28,14 @@ type ImageLibraryItem struct {
 }
 
 type ImageLibraryFilter struct {
-	Page       Page
-	Keyword    string
-	AttachType string
+	Page         Page
+	Keyword      string
+	AttachType   string
+	ProjectModel string
+	PartNo       string
+	PartName     string
+	SupplierName string
+	FileName     string
 }
 
 type ImageLibraryService struct {
@@ -77,8 +82,24 @@ func (s *ImageLibraryService) List(filter ImageLibraryFilter) ([]ImageLibraryIte
 
 	if keyword := strings.TrimSpace(filter.Keyword); keyword != "" {
 		like := "%" + keyword + "%"
-		where = append(where, "(p.project_model LIKE ? OR p.part_name LIKE ? OR p.part_no LIKE ? OR r.file_name LIKE ?)")
-		args = append(args, like, like, like, like)
+		where = append(where, "(p.project_model LIKE ? OR p.part_name LIKE ? OR p.part_no LIKE ? OR p.supplier_name LIKE ? OR r.file_name LIKE ?)")
+		args = append(args, like, like, like, like, like)
+	}
+
+	for _, item := range []struct {
+		column string
+		value  string
+	}{
+		{"p.project_model", filter.ProjectModel},
+		{"p.part_no", filter.PartNo},
+		{"p.part_name", filter.PartName},
+		{"p.supplier_name", filter.SupplierName},
+		{"r.file_name", filter.FileName},
+	} {
+		if value := strings.TrimSpace(item.value); value != "" {
+			where = append(where, item.column+" LIKE ?")
+			args = append(args, "%"+value+"%")
+		}
 	}
 
 	// 每张图片只取最早的一条附件记录；相关子查询兼容 MySQL 5.7
