@@ -322,7 +322,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 | POST | `/admin/parts/batch-preview`、`/admin/parts/batch-update` | 批量修改预览 / 二次确认提交 |
 | PUT/DELETE | `/admin/parts/{id}`、`GET /admin/parts/{id}/logs` | 行内修改 / 删除 / 维护日志 |
 | GET | `/admin/proposals/detail` | 全量详细方案（51 字段明细，单页上限 500，支持多条件筛选） |
-| GET | `/admin/images` | 图片库（管理员，按 MD5 去重，支持分类/关键词筛选） |
+| GET | `/admin/images` | 图片库（管理员，按 MD5 去重，支持项目车型/零件号/零件名称/供应商/图片分类/文件名筛选） |
 | POST | `/admin/proposals/archive` | 批量归档（变更归档时自动作废原方案） |
 | GET | `/admin/audit-logs` | 全局审计日志 |
 
