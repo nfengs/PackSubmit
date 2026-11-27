@@ -85,7 +85,6 @@ onMounted(load);
       </div>
 
       <el-table :data="recent" v-loading="loading" size="small">
-        <el-table-column prop="proposal_no" label="方案编号" width="160" />
         <el-table-column prop="part_no" label="零件号" width="150" />
         <el-table-column prop="part_name" label="零件名称" min-width="160" show-overflow-tooltip />
         <el-table-column prop="supplier_name" label="供应商" width="130" show-overflow-tooltip />

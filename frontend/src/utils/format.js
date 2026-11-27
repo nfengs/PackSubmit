@@ -31,6 +31,16 @@ export function numberText(value) {
   return String(Number(number.toFixed(4)));
 }
 
+// 旧日志内容中可能带有方案编号，展示时统一脱敏
+export function maskProposalNo(value) {
+  return String(value || '')
+    .replace(/由方案\s*PS\d{8,}\s*（/g, '由原方案（')
+    .replace(/变更方案\s*PS\d{8,}\s*已/g, '变更方案已')
+    .replace(/PS\d{8,}/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 // 详情/编辑页标题：项目车型 · 零件号 · 零件名称
 export function proposalTitle(proposal) {
   const parts = [proposal?.project_model, proposal?.part_no, proposal?.part_name]

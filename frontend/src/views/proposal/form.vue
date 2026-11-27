@@ -504,7 +504,6 @@ function onImageRemoved(attachment) {
       <el-alert type="info" :closable="false" show-icon style="margin-bottom: 12px"
         title="复制只套用包装信息与客户资料，不会覆盖零件号、零件名称、项目车型与供应商资料。" />
       <el-table :data="copyCandidates" v-loading="copyLoading" size="small" height="380">
-        <el-table-column prop="proposal_no" label="方案编号" width="150" />
         <el-table-column prop="part_no" label="零件号" width="140" />
         <el-table-column prop="part_name" label="零件名称" min-width="150" show-overflow-tooltip />
         <el-table-column prop="status_label" label="状态" width="100" />

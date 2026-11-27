@@ -8,9 +8,8 @@ import { getCustomers, getSuppliers } from '@/api/masterdata';
 import { PACK_MATERIAL_TEXT, STATUS_OPTIONS } from '@/utils/constants';
 import { formatDateTime, numberText } from '@/utils/format';
 
-// 52 个字段与包装确认单保持一致
+// 全量详细字段（不含方案编号）
 const COLUMNS = [
-  { key: 'proposal_no', label: '方案编号', width: 150 },
   { key: 'version', label: '版本', width: 70, type: 'version' },
   { key: 'status_label', label: '状态', width: 120 },
   { key: 'supplier_name', label: '供应商', width: 140 },
@@ -64,7 +63,6 @@ const COLUMNS = [
 ];
 
 const DEFAULT_KEYS = [
-  'proposal_no',
   'version',
   'status_label',
   'customer_name',
@@ -334,7 +332,7 @@ async function exportExcel() {
 <template>
   <div class="page-card">
     <div class="page-toolbar">
-      <el-input v-model="query.keyword" placeholder="方案编号 / 零件名称 / 零件号 / 项目" clearable
+      <el-input v-model="query.keyword" placeholder="零件名称 / 零件号 / 项目" clearable
         style="width: 260px" @keyup.enter="search" />
       <el-input v-model="query.part_no" placeholder="零件号（模糊）" clearable style="width: 160px"
         @keyup.enter="search" />

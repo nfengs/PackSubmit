@@ -222,7 +222,7 @@ onMounted(() => {
 <template>
   <div class="page-card">
     <div class="page-toolbar">
-      <el-input v-model="query.keyword" placeholder="方案编号 / 零件名称 / 零件号" clearable style="width: 240px"
+      <el-input v-model="query.keyword" placeholder="零件名称 / 零件号" clearable style="width: 240px"
         @keyup.enter="search" />
       <el-input v-model="query.part_no" placeholder="零件号（模糊）" clearable style="width: 160px"
         @keyup.enter="search" />

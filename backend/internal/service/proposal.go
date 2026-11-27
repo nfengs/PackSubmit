@@ -1049,7 +1049,7 @@ func (s *ProposalService) Archive(user *model.User, ids []string, ip string) (in
 						ProposalID: &source.ID, UserID: user.ID, Action: "obsolete",
 						FromStatus: Int8(model.StatusArchived), ToStatus: Int8(model.StatusObsolete),
 						Version: source.Version,
-						Content: "变更方案 " + proposal.ProposalNo + " 已归档生效，原方案作废", IP: ip,
+						Content: "变更方案已归档生效，原方案作废", IP: ip,
 					}); err != nil {
 						return err
 					}
@@ -1149,7 +1149,7 @@ func (s *ProposalService) Change(user *model.User, id, ip string) (*dto.Proposal
 		return Record(tx, AuditEntry{
 			ProposalID: &copied.ID, UserID: user.ID, Action: "change",
 			ToStatus: Int8(model.StatusDraft), Version: copied.Version,
-			Content: "由方案 " + source.ProposalNo + "（V" + strconv.Itoa(source.Version) + "）发起变更", IP: ip,
+			Content: "由原方案（V" + strconv.Itoa(source.Version) + "）发起变更", IP: ip,
 		})
 	})
 

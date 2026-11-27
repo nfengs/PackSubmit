@@ -13,7 +13,7 @@ import {
 } from '@/api/proposal';
 import { downloadAttachment, fetchAttachmentBlob, saveBlob } from '@/api/attachment';
 import ReviewDialog from './ReviewDialog.vue';
-import { formatDateTime, numberText, proposalTitle } from '@/utils/format';
+import { formatDateTime, maskProposalNo, numberText, proposalTitle } from '@/utils/format';
 import {
   IMAGE_SLOTS,
   PACK_MATERIAL_TEXT,
@@ -152,7 +152,7 @@ async function exportExcel() {
           <template #title>
             变更来源：
             <el-link type="primary" @click="router.push(`/proposals/${data.source.id}`)">
-              {{ data.source.proposal_no }}（V{{ data.source.version }}）
+              查看原方案（V{{ data.source.version }}）
             </el-link>
           </template>
         </el-alert>
@@ -161,7 +161,7 @@ async function exportExcel() {
           <template #title>
             变更中：
             <el-link type="primary" @click="router.push(`/proposals/${data.active_change.id}`)">
-              {{ data.active_change.proposal_no }}（V{{ data.active_change.version }}，{{ data.active_change.status_label }}）
+              查看变更方案（V{{ data.active_change.version }}，{{ data.active_change.status_label }}）
             </el-link>
           </template>
         </el-alert>
@@ -289,7 +289,7 @@ async function exportExcel() {
             :timestamp="formatDateTime(item.created_at)" placement="top">
             <div style="font-weight: 600">{{ item.action_name }} · V{{ item.version }}</div>
             <div class="muted" style="font-size: 13px">
-              {{ item.user_name }} · {{ item.content || '—' }}
+              {{ item.user_name }} · {{ maskProposalNo(item.content) || '—' }}
             </div>
           </el-timeline-item>
         </el-timeline>
@@ -303,7 +303,9 @@ async function exportExcel() {
           <el-table-column label="版本" width="70">
             <template #default="{ row }">V{{ row.version }}</template>
           </el-table-column>
-          <el-table-column prop="content" label="内容" min-width="220" show-overflow-tooltip />
+          <el-table-column label="内容" min-width="220" show-overflow-tooltip>
+            <template #default="{ row }">{{ maskProposalNo(row.content) }}</template>
+          </el-table-column>
           <template #empty>
             <div class="empty">暂无记录</div>
           </template>

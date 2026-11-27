@@ -53,7 +53,6 @@ async function submit() {
 <template>
   <el-dialog v-model="visible" title="方案评审" width="560px">
     <el-descriptions v-if="proposal" :column="2" size="small" border style="margin-bottom: 16px">
-      <el-descriptions-item label="方案编号">{{ proposal.proposal_no }}</el-descriptions-item>
       <el-descriptions-item label="版本">V{{ proposal.version }}</el-descriptions-item>
       <el-descriptions-item label="零件号">{{ proposal.part_no }}</el-descriptions-item>
       <el-descriptions-item label="零件名称">{{ proposal.part_name }}</el-descriptions-item>

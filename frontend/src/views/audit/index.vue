@@ -3,7 +3,7 @@ import { onMounted, reactive, ref, watch } from 'vue';
 
 import { getAuditLogs } from '@/api/proposal';
 import { ACTION_OPTIONS } from '@/utils/constants';
-import { formatDateTime } from '@/utils/format';
+import { formatDateTime, maskProposalNo } from '@/utils/format';
 
 const loading = ref(false);
 const rows = ref([]);
@@ -77,7 +77,9 @@ onMounted(load);
       <el-table-column label="版本" width="72">
         <template #default="{ row }">V{{ row.version }}</template>
       </el-table-column>
-      <el-table-column prop="content" label="内容" min-width="260" show-overflow-tooltip />
+      <el-table-column label="内容" min-width="260" show-overflow-tooltip>
+        <template #default="{ row }">{{ maskProposalNo(row.content) }}</template>
+      </el-table-column>
       <el-table-column prop="ip" label="IP" width="140" />
       <template #empty>
         <div class="empty">暂无日志</div>
