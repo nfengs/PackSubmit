@@ -57,7 +57,7 @@ func (s *ImageLibraryService) List(filter ImageLibraryFilter) ([]ImageLibraryIte
 		size = 100
 	}
 
-	where := []string{"r.rn = 1", "p.deleted_at IS NULL"}
+	where := []string{"p.deleted_at IS NULL"}
 	args := make([]any, 0, 5)
 
 	if attachType := strings.TrimSpace(filter.AttachType); attachType != "" {
@@ -81,40 +81,35 @@ func (s *ImageLibraryService) List(filter ImageLibraryFilter) ([]ImageLibraryIte
 		args = append(args, like, like, like, like)
 	}
 
+	// 每张图片只取最早的一条附件记录；相关子查询兼容 MySQL 5.7
 	base := fmt.Sprintf(`
-WITH ranked AS (
-  SELECT a.id, a.file_name, a.attach_type, a.file_size, a.file_ext, a.md5,
-         a.created_at, a.proposal_id,
-         ROW_NUMBER() OVER (PARTITION BY a.md5 ORDER BY a.created_at ASC, a.id ASC) AS rn
-  FROM attachments a
-  JOIN proposals p0 ON p0.id = a.proposal_id AND p0.deleted_at IS NULL
-  WHERE a.attach_type IN (%s)
-)
-`, imageTypeSQL)
+FROM attachments r
+JOIN proposals p ON p.id = r.proposal_id AND p.deleted_at IS NULL
+WHERE r.attach_type IN (%s)
+  AND r.id = (
+    SELECT b.id
+    FROM attachments b
+    JOIN proposals bp ON bp.id = b.proposal_id AND bp.deleted_at IS NULL
+    WHERE b.md5 = r.md5
+      AND b.attach_type IN (%s)
+    ORDER BY b.created_at ASC, b.id ASC
+    LIMIT 1
+  )
+`, imageTypeSQL, imageTypeSQL)
 
 	var total int64
-	if err := s.DB.Raw(base+`
-SELECT COUNT(*)
-FROM ranked r
-JOIN proposals p ON p.id = r.proposal_id
-WHERE `+strings.Join(where, " AND "), args...).Scan(&total).Error; err != nil {
+	if err := s.DB.Raw("SELECT COUNT(*) "+base+" AND "+strings.Join(where, " AND "), args...).Scan(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
 	listArgs := append(append([]any{}, args...), size, (page-1)*size)
 	rows := make([]ImageLibraryItem, 0, size)
 
-	query := base + fmt.Sprintf(`
-SELECT r.id, r.file_name, r.attach_type, r.file_ext, r.file_size,
-       r.proposal_id, p.project_model, p.part_no, p.part_name, p.supplier_name,
-       r.created_at,
-       (SELECT COUNT(*) FROM attachments x
-        WHERE x.md5 = r.md5 AND x.attach_type IN (%s)) AS usage_count
-FROM ranked r
-JOIN proposals p ON p.id = r.proposal_id
-WHERE %s
-ORDER BY r.created_at DESC, r.id DESC
-LIMIT ? OFFSET ?`, imageTypeSQL, strings.Join(where, " AND "))
+	query := "SELECT r.id, r.file_name, r.attach_type, r.file_ext, r.file_size, " +
+		"r.proposal_id, p.project_model, p.part_no, p.part_name, p.supplier_name, r.created_at, " +
+		fmt.Sprintf("(SELECT COUNT(*) FROM attachments x WHERE x.md5 = r.md5 AND x.attach_type IN (%s)) AS usage_count ", imageTypeSQL) +
+		base + " AND " + strings.Join(where, " AND ") +
+		" ORDER BY r.created_at DESC, r.id DESC LIMIT ? OFFSET ?"
 
 	if err := s.DB.Raw(query, listArgs...).Scan(&rows).Error; err != nil {
 		return nil, 0, err
