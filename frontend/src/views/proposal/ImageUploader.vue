@@ -164,6 +164,10 @@ function onPaste(event) {
       <el-button v-if="hasAttachment" size="small" type="danger" plain @click="remove">删除</el-button>
     </div>
 
+    <div v-if="editable && !hasAttachment" class="paste-hint">
+      可以使用 Ctrl/⌘+V 粘贴上传
+    </div>
+
 
     <el-dialog v-model="previewVisible" :title="label" width="760px" append-to-body>
       <img v-if="previewUrl" :src="previewUrl" style="width: 100%" />
@@ -175,6 +179,13 @@ function onPaste(event) {
 .image-slot:focus {
   outline: 2px solid var(--el-color-primary);
   outline-offset: 2px;
+}
+
+.paste-hint {
+  margin-top: 6px;
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 </style>
