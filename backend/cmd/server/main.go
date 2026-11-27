@@ -85,9 +85,10 @@ func main() {
 	contactService := service.NewContactService(db)
 	exportService := service.NewExportService(db, attachmentService, cfg.Template.Pack, cfg.Template.Logo)
 	adminService := service.NewAdminService(db, proposalService)
+	imageLibraryService := service.NewImageLibraryService(db)
 
 	h := handler.New(db, authService, proposalService, attachmentService, masterDataService,
-		contactService, exportService, adminService)
+		contactService, exportService, adminService, imageLibraryService)
 	engine := router.New(h, manager, db, cfg)
 
 	server := &http.Server{

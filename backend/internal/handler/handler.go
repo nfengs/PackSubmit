@@ -42,14 +42,17 @@ type Handler struct {
 	Contacts    *service.ContactService
 	Export      *service.ExportService
 	Admin       *service.AdminService
+	Images      *service.ImageLibraryService
 }
 
 func New(db *gorm.DB, authService *service.AuthService, proposals *service.ProposalService,
 	attachments *service.AttachmentService, masterData *service.MasterDataService,
-	contacts *service.ContactService, export *service.ExportService, admin *service.AdminService) *Handler {
+	contacts *service.ContactService, export *service.ExportService, admin *service.AdminService,
+	images *service.ImageLibraryService) *Handler {
 	return &Handler{
 		DB: db, Auth: authService, Proposals: proposals, Attachments: attachments,
 		MasterData: masterData, Contacts: contacts, Export: export, Admin: admin,
+		Images: images,
 	}
 }
 

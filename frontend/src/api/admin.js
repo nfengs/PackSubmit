@@ -39,6 +39,9 @@ export const getSupplierLogs = (id) => request.get(`/admin/suppliers/${id}/logs`
 export const importSuppliers = (file) => upload('/admin/suppliers/import', file);
 export const downloadSupplierTemplate = () => download('/admin/suppliers/template');
 
+// ---------------- 图片库 ----------------
+export const getImageLibrary = (params) => request.get('/admin/images', { params });
+
 // ---------------- 零件号 ----------------
 export const getPartPage = (params) => request.get('/admin/parts', { params });
 export const updatePart = (id, data) => request.put(`/admin/parts/${id}`, data);

@@ -219,6 +219,11 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 		proposal = &found
 	}
 
+	imageNameFallback := fileName
+	if isImageType(attachType) && proposal != nil {
+		imageNameFallback = imageAttachmentName(proposal, attachType, ext)
+	}
+
 	sum := md5.Sum(data)
 	md5Text := hex.EncodeToString(sum[:])
 
@@ -234,6 +239,17 @@ func (s *AttachmentService) Upload(user *model.User, header *multipart.FileHeade
 			relativePath = candidate.FilePath
 			reused = true
 			break
+		}
+	}
+
+	if isImageType(attachType) {
+		// 重复上传的图片沿用第一次上传时的名称
+		fileName = imageNameFallback
+		for _, candidate := range candidates {
+			if candidate.FileName != "" && isImageType(candidate.AttachType) {
+				fileName = candidate.FileName
+				break
+			}
 		}
 	}
 
@@ -322,6 +338,8 @@ func (s *AttachmentService) Bind(user *model.User, attachmentID, proposalID stri
 		return err
 	}
 
+	updates := map[string]any{"proposal_id": proposalID}
+
 	if isImageType(attachment.AttachType) {
 		var count int64
 		s.DB.Model(&model.Attachment{}).
@@ -331,9 +349,19 @@ func (s *AttachmentService) Bind(user *model.User, attachmentID, proposalID stri
 		if count > 0 {
 			return resp.Biz(model.AttachTypeText[attachment.AttachType] + "只能上传 1 张图片")
 		}
+
+		name := imageAttachmentName(&proposal, attachment.AttachType, attachment.FileExt)
+
+		var first model.Attachment
+		if err := s.DB.Where("md5 = ? AND id <> ? AND attach_type IN ?", attachment.MD5, attachment.ID, model.ImageAttachTypes).
+			Order("created_at ASC, id ASC").First(&first).Error; err == nil && first.FileName != "" {
+			name = first.FileName
+		}
+
+		updates["file_name"] = name
 	}
 
-	return s.DB.Model(&attachment).Update("proposal_id", proposalID).Error
+	return s.DB.Model(&attachment).Updates(updates).Error
 }
 
 func (s *AttachmentService) Delete(user *model.User, id, ip string) error {
@@ -471,6 +499,59 @@ func isImageType(attachType string) bool {
 	}
 
 	return false
+}
+
+var imageNameReplacer = strings.NewReplacer(
+	"/", "-", "\\", "-", ":", "-", "*", "-", "?", "-", "\"", "-", "<", "-", ">", "-", "|", "-",
+)
+
+// 图片库命名：项目车型-零件名称-图片分类.扩展名
+func imageAttachmentName(proposal *model.Proposal, attachType, ext string) string {
+	project := strings.TrimSpace(proposal.ProjectModel)
+	if project == "" {
+		project = "未知车型"
+	}
+
+	part := strings.TrimSpace(proposal.PartName)
+	if part == "" {
+		part = strings.TrimSpace(proposal.PartNo)
+	}
+	if part == "" {
+		part = "未知零件"
+	}
+
+	category := model.AttachTypeText[attachType]
+	if category == "" {
+		category = "其他图片"
+	}
+
+	base := strings.Join([]string{
+		cleanImageNamePart(project),
+		cleanImageNamePart(part),
+		cleanImageNamePart(category),
+	}, "-")
+
+	if runes := []rune(base); len(runes) > 240 {
+		base = string(runes[:240])
+	}
+
+	ext = strings.TrimPrefix(strings.ToLower(strings.TrimSpace(ext)), ".")
+	if ext == "" {
+		ext = "png"
+	}
+
+	return base + "." + ext
+}
+
+func cleanImageNamePart(value string) string {
+	value = imageNameReplacer.Replace(strings.TrimSpace(value))
+	value = strings.Join(strings.Fields(value), " ")
+
+	if value == "" {
+		return "-"
+	}
+
+	return value
 }
 
 func isImageExt(ext string) bool {

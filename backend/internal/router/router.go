@@ -138,6 +138,12 @@ func New(h *handler.Handler, manager *auth.Manager, db *gorm.DB, cfg *config.Con
 				parts.GET("/:id/logs", h.AdminPartLogs)
 			}
 
+			images := admin.Group("/images")
+			images.Use(middleware.RequirePermission(auth.PermMasterManage))
+			{
+				images.GET("", h.AdminImages)
+			}
+
 		}
 	}
 
