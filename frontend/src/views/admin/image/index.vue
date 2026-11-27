@@ -113,41 +113,39 @@ onBeforeUnmount(clearThumbs);
       </el-radio-button>
     </el-radio-group>
 
-    <el-table :data="rows" v-loading="loading" size="small">
-      <el-table-column label="图片" width="112">
-        <template #default="{ row }">
-          <div class="thumb" @click="openPreview(row)">
-            <el-image v-if="thumbs[row.id]" :src="thumbs[row.id]" fit="cover" />
-            <span v-else-if="thumbLoading[row.id]" class="thumb-tip">加载中</span>
-            <span v-else class="thumb-tip">无文件</span>
+    <div v-loading="loading" class="image-grid">
+      <div v-for="row in rows" :key="row.id" class="image-card">
+        <div class="cover" @click="openPreview(row)">
+          <el-image v-if="thumbs[row.id]" :src="thumbs[row.id]" fit="cover" />
+          <span v-else-if="thumbLoading[row.id]" class="thumb-tip">加载中</span>
+          <span v-else class="thumb-tip">无文件</span>
+          <span class="category">{{ row.attach_type_label }}</span>
+        </div>
+
+        <div class="card-body">
+          <div class="file-name" :title="row.file_name">{{ row.file_name }}</div>
+
+          <div class="meta-grid">
+            <div><span>项目车型</span><b>{{ row.project_model || '-' }}</b></div>
+            <div><span>零件号</span><b>{{ row.part_no || '-' }}</b></div>
+            <div><span>零件名称</span><b>{{ row.part_name || '-' }}</b></div>
+            <div><span>供应商</span><b>{{ row.supplier_name || '-' }}</b></div>
           </div>
-        </template>
-      </el-table-column>
-      <el-table-column prop="file_name" label="文件名" min-width="280" show-overflow-tooltip />
-      <el-table-column prop="attach_type_label" label="分类" width="100" />
-      <el-table-column prop="project_model" label="项目车型" width="140" show-overflow-tooltip />
-      <el-table-column prop="part_no" label="零件号" width="130" show-overflow-tooltip />
-      <el-table-column prop="part_name" label="零件名称" min-width="150" show-overflow-tooltip />
-      <el-table-column prop="supplier_name" label="供应商" width="150" show-overflow-tooltip />
-      <el-table-column label="引用次数" width="90">
-        <template #default="{ row }">{{ row.usage_count || 1 }}</template>
-      </el-table-column>
-      <el-table-column label="大小" width="90">
-        <template #default="{ row }">{{ formatSize(row.file_size) }}</template>
-      </el-table-column>
-      <el-table-column label="上传时间" width="170">
-        <template #default="{ row }">{{ formatDateTime(row.created_at) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="120" fixed="right">
-        <template #default="{ row }">
-          <el-button link type="primary" :disabled="!thumbs[row.id]" @click="openPreview(row)">预览</el-button>
-          <el-button link type="primary" @click="download(row)">下载</el-button>
-        </template>
-      </el-table-column>
-      <template #empty>
-        <div class="empty">暂无图片</div>
-      </template>
-    </el-table>
+
+          <div class="card-foot">
+            <span>引用 {{ row.usage_count || 1 }} 次 · {{ formatSize(row.file_size) }}</span>
+            <span>{{ formatDateTime(row.created_at) }}</span>
+          </div>
+
+          <div class="card-actions">
+            <el-button link type="primary" :disabled="!thumbs[row.id]" @click="openPreview(row)">预览</el-button>
+            <el-button link type="primary" @click="download(row)">下载</el-button>
+          </div>
+        </div>
+      </div>
+
+      <el-empty v-if="!loading && !rows.length" description="暂无图片" class="empty-grid" />
+    </div>
 
     <div style="display: flex; justify-content: flex-end; margin-top: 14px">
       <el-pagination v-model:current-page="query.page" v-model:page-size="query.page_size"
@@ -162,22 +160,117 @@ onBeforeUnmount(clearThumbs);
 </template>
 
 <style scoped>
-.thumb {
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  min-height: 120px;
+}
+
+.image-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+  background: #fff;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.image-card:hover {
+  box-shadow: 0 6px 18px rgba(30, 60, 100, 0.1);
+  transform: translateY(-2px);
+}
+
+.cover {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 84px;
-  height: 56px;
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 6px;
-  background: #f7f9fc;
+  height: 162px;
+  background: #f4f7fb;
   cursor: pointer;
   overflow: hidden;
 }
 
-.thumb .el-image {
+.cover .el-image {
   width: 100%;
   height: 100%;
+}
+
+.category {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(16, 35, 63, 0.65);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.file-name {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--el-text-color-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  font-size: 12px;
+}
+
+.meta-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.meta-grid span {
+  color: var(--el-text-color-secondary);
+}
+
+.meta-grid b {
+  overflow: hidden;
+  color: var(--el-text-color-regular);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--el-border-color-lighter);
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
 }
 
 .thumb-tip {
@@ -185,8 +278,7 @@ onBeforeUnmount(clearThumbs);
   font-size: 12px;
 }
 
-.empty {
-  padding: 24px 0;
-  color: var(--el-text-color-placeholder);
+.empty-grid {
+  grid-column: 1 / -1;
 }
 </style>
