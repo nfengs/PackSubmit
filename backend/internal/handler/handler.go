@@ -43,16 +43,19 @@ type Handler struct {
 	Export      *service.ExportService
 	Admin       *service.AdminService
 	Images      *service.ImageLibraryService
+	Settings    *service.SettingsService
+	Captcha     *service.CaptchaService
 }
 
 func New(db *gorm.DB, authService *service.AuthService, proposals *service.ProposalService,
 	attachments *service.AttachmentService, masterData *service.MasterDataService,
 	contacts *service.ContactService, export *service.ExportService, admin *service.AdminService,
-	images *service.ImageLibraryService) *Handler {
+	images *service.ImageLibraryService, settings *service.SettingsService,
+	captcha *service.CaptchaService) *Handler {
 	return &Handler{
 		DB: db, Auth: authService, Proposals: proposals, Attachments: attachments,
 		MasterData: masterData, Contacts: contacts, Export: export, Admin: admin,
-		Images: images,
+		Images: images, Settings: settings, Captcha: captcha,
 	}
 }
 

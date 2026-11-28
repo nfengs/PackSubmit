@@ -50,7 +50,7 @@ backend/
 ├── internal/
 │   ├── config/                    # YAML + 环境变量
 │   ├── database/                  # 连接、迁移执行、演示数据
-│   ├── model/                     # GORM 模型（10 张表）
+│   ├── model/                     # GORM 模型（11 张表）
 │   ├── dto/                       # 请求结构
 │   ├── service/                   # 业务：方案状态机 / 附件 / 导出 / 审计 / 认证 / 主数据
 │   ├── handler/                   # 参数绑定与响应
@@ -58,7 +58,7 @@ backend/
 │   ├── router/router.go           # 路由装配
 │   ├── pkg/{auth,resp,ulidx}      # JWT+菜单+密码策略、统一响应、ULID
 │   └── version/
-├── migrations/0001_init.sql       # 显式迁移脚本
+├── migrations/*.sql               # 显式迁移脚本（0001 起按序执行）
 ├── templates/                     # 包装确认单 Excel 模板
 └── storage/attachments/           # 附件（Web 根目录之外）
 
@@ -68,8 +68,8 @@ frontend/
 │   ├── directives/permission.js   # v-permission
 │   ├── layout/index.vue           # 侧边栏（后端菜单树）+ 修改密码
 │   ├── router/{index,permission}.js
-│   ├── store/user.js              # token / user / menus / routes / permissions
-│   └── views/{login,dashboard,proposal,contacts,audit,error}
+│   ├── store/{user,site}.js       # token / user / menus / routes / permissions，站点设置
+│   └── views/{login,dashboard,proposal,contacts,audit,help,admin,error}
 └── vite.config.js                 # /api 代理到 127.0.0.1:8090
 ```
 
@@ -167,8 +167,10 @@ server {
 ```bash
 cd frontend && npm run build
 cd ../backend && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /tmp/packsubmit-deploy/packsubmit ./cmd/server
-# 把新的 dist/ 与 packsubmit 上传到 /opt/packsubmit 后：
+# 把新的 dist/、packsubmit 与 migrations/ 上传到 /opt/packsubmit 后：
 ssh root@<server> 'cd /opt/packsubmit && docker compose -f docker-compose.server.yml up -d --build'
+# 本次新增 system_settings 表，需执行一次迁移并重启
+ssh root@<server> 'docker exec packsubmit ./packsubmit -config configs/config.yaml -migrate && docker restart packsubmit'
 ```
 
 验证入口：
@@ -224,7 +226,7 @@ Vue → axios（Bearer Token）
 ```
 proposal:view  proposal:update  proposal:submit  proposal:withdraw  proposal:delete
 proposal:review  proposal:archive  proposal:change  proposal:export  proposal:all
-contact:manage  master:manage  user:manage  audit:view  report:view
+contact:manage  master:manage  user:manage  audit:view  report:view  settings:manage
 ```
 
 前端路由守卫与按钮权限仅用于体验，后端每个接口独立鉴权。
@@ -265,6 +267,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 | `audit_logs` | 全局审计 + 方案流程日志 | `proposal_id`、`action`、`created_at` 索引 |
 | `master_logs` | 客户/供应商/用户维护日志 | `(biz_type, target_id)` |
 | `part_logs` | 零件号维护日志 | `(supplier_id, part_no)` |
+| `system_settings` | 站点运行参数（标题、验证码、登录限流） | `setting_key` 主键；未保存项回退配置默认值 |
 
 方案字段分组（与包装确认单一致）：标识与归属、流程与评审、客户资料快照、供应商资料快照、包装信息、托盘信息。
 
@@ -276,8 +279,10 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| POST | `/auth/login` | 登录（账号 + IP 双维度限流，超出 429） |
+| POST | `/auth/login` | 登录（账号 + IP 双维度限流，超出 429；可要求图形验证码） |
 | POST | `/auth/refresh` | 刷新 token（旧 token 立即拉黑） |
+| GET | `/auth/captcha` | 登录图形验证码（仅在系统设置开启时返回，5 分钟一次有效） |
+| GET | `/public/settings` | 登录前站点信息（标题 / 系统全称 / 品牌标识 / 验证码开关） |
 | GET | `/health` | 健康检查 + 版本号 |
 
 **登录后**
@@ -323,6 +328,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 | PUT/DELETE | `/admin/parts/{id}`、`GET /admin/parts/{id}/logs` | 行内修改 / 删除 / 维护日志 |
 | GET | `/admin/proposals/detail` | 全量详细方案（51 字段明细，单页上限 500，支持多条件筛选） |
 | GET | `/admin/images` | 图片库（管理员，按 MD5 去重，支持项目车型/零件号/零件名称/供应商/图片分类/文件名筛选） |
+| GET/PUT | `/admin/settings` | 系统设置（站点标题 / 品牌标识 / 登录验证码 / 登录限流，保存后立即生效） |
 | POST | `/admin/proposals/archive` | 批量归档（变更归档时自动作废原方案） |
 | GET | `/admin/audit-logs` | 全局审计日志 |
 
@@ -411,7 +417,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 | `template.pack` | 导出模板 | 相对 `backend/` 的路径 |
 | `template.logo` | 可选：额外插入 A1 的 logo；默认空 | 以模板内 C2 logo 为准 |
 | `cors.allow_origins` | 跨域白名单 | 同域部署留空，不支持 `*` |
-| `login.*` | 登录限流 | 5 次 / IP 20 次 / 锁 900 秒 |
+| `login.*` | 登录限流初始默认值（可在「系统设置」页面覆盖） | 5 次 / IP 20 次 / 锁 900 秒 |
 | `migrations.dir` | 迁移目录 | `migrations` |
 
 ---
@@ -426,6 +432,7 @@ contact:manage  master:manage  user:manage  audit:view  report:view
 
 1. 「全量详细方案」：51 字段明细、多条件筛选、列设置（本地持久化）、全字段 xlsx 导出。
 2. 报表列宽拖拽与本地持久化、导出分页进度提示；侧边栏用户菜单新增「清理缓存」。
+3. 「系统设置」：网站标题 / 系统全称 / 品牌标识、登录图形验证码、账号与 IP 登录失败阈值、锁定时长；参数存 `system_settings`，保存后立即生效。
 
 待补（第四阶段）：
 

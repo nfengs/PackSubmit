@@ -29,6 +29,7 @@ const (
 	PermUserManage       = "user:manage"
 	PermAuditView        = "audit:view"
 	PermReportView       = "report:view"
+	PermSettingsManage   = "settings:manage"
 )
 
 var rolePermissions = map[int8][]string{
@@ -46,7 +47,7 @@ var rolePermissions = map[int8][]string{
 		PermProposalView, PermProposalUpdate, PermProposalSubmit, PermProposalWithdraw,
 		PermProposalDelete, PermProposalReview, PermProposalArchive, PermProposalChange,
 		PermProposalExport, PermProposalAll, PermContactManage, PermMasterManage,
-		PermUserManage, PermAuditView, PermReportView,
+		PermUserManage, PermAuditView, PermReportView, PermSettingsManage,
 	},
 }
 
@@ -106,6 +107,13 @@ func Routes(role int8) []Menu {
 		})
 	}
 
+	if HasPermission(role, PermSettingsManage) {
+		routes = append(routes, Menu{
+			Path: "/system/settings", Name: "SystemSettings", Title: "系统设置",
+			Component: "admin/settings", Permission: PermSettingsManage,
+		})
+	}
+
 	if HasPermission(role, PermMasterManage) {
 		routes = append(routes,
 			Menu{Path: "/system/customers", Name: "SystemCustomers", Title: "客户管理", Component: "admin/customer", Permission: PermMasterManage},
@@ -155,8 +163,9 @@ func Menus(role int8) []Menu {
 	}
 
 	if HasPermission(role, PermUserManage) || HasPermission(role, PermMasterManage) ||
-		HasPermission(role, PermProposalAll) || HasPermission(role, PermAuditView) {
-		children := make([]Menu, 0, 7)
+		HasPermission(role, PermProposalAll) || HasPermission(role, PermAuditView) ||
+		HasPermission(role, PermSettingsManage) {
+		children := make([]Menu, 0, 8)
 
 		if HasPermission(role, PermUserManage) {
 			children = append(children, Menu{Path: "/system/users", Name: "SystemUsers", Title: "用户管理", Icon: "User"})
@@ -186,6 +195,12 @@ func Menus(role int8) []Menu {
 		if HasPermission(role, PermAuditView) {
 			children = append(children, Menu{
 				Path: "/audit", Name: "AuditLogs", Title: "审计日志", Icon: "Tickets",
+			})
+		}
+
+		if HasPermission(role, PermSettingsManage) {
+			children = append(children, Menu{
+				Path: "/system/settings", Name: "SystemSettings", Title: "系统设置", Icon: "Tools",
 			})
 		}
 

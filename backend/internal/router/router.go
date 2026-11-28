@@ -33,6 +33,8 @@ func New(h *handler.Handler, manager *auth.Manager, db *gorm.DB, cfg *config.Con
 
 	api.POST("/auth/login", h.Login)
 	api.POST("/auth/refresh", h.Refresh)
+	api.GET("/auth/captcha", h.CaptchaImage)
+	api.GET("/public/settings", h.PublicSettings)
 
 	authorized := api.Group("")
 	authorized.Use(middleware.Auth(manager, db))
@@ -87,6 +89,13 @@ func New(h *handler.Handler, manager *auth.Manager, db *gorm.DB, cfg *config.Con
 			admin.POST("/proposals/archive", middleware.RequirePermission(auth.PermProposalArchive), h.ProposalArchive)
 			admin.GET("/proposals/detail", middleware.RequirePermission(auth.PermReportView), h.AdminProposalReport)
 			admin.GET("/audit-logs", middleware.RequirePermission(auth.PermAuditView), h.AuditLogs)
+
+			settings := admin.Group("/settings")
+			settings.Use(middleware.RequirePermission(auth.PermSettingsManage))
+			{
+				settings.GET("", h.AdminSettings)
+				settings.PUT("", h.AdminSettingsUpdate)
+			}
 
 			users := admin.Group("/users")
 			users.Use(middleware.RequirePermission(auth.PermUserManage))

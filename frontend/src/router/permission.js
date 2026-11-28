@@ -88,8 +88,4 @@ export function setupRouterGuard(router) {
 
     return true;
   });
-
-  router.afterEach((to) => {
-    document.title = to.meta?.title ? `${to.meta.title} · PackSubmit` : 'PackSubmit 包装方案提交评审系统';
-  });
 }

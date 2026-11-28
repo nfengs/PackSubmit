@@ -75,7 +75,19 @@ func main() {
 		time.Duration(cfg.JWT.TTLMinutes)*time.Minute,
 		time.Duration(cfg.JWT.RefreshMinutes)*time.Minute,
 	)
-	limiter := service.NewLoginLimiter(cfg.Login.MaxAttempts, cfg.Login.MaxIPAttempts, cfg.Login.LockSeconds)
+
+	settingsService := service.NewSettingsService(db, cfg.Login.MaxAttempts, cfg.Login.MaxIPAttempts, cfg.Login.LockSeconds)
+	if err := settingsService.Load(); err != nil {
+		log.Printf("加载系统设置失败，使用配置文件默认值（请确认已执行迁移）: %v", err)
+	}
+
+	siteSettings := settingsService.Get()
+	limiter := service.NewLoginLimiter(
+		siteSettings.LoginMaxAttempts,
+		siteSettings.LoginMaxIPAttempts,
+		siteSettings.LoginLockMinutes*60,
+	)
+	captchaService := service.NewCaptchaService()
 
 	openListClient := service.NewOpenListClient(cfg.OpenList)
 	attachmentService := service.NewAttachmentService(db, cfg.Storage.Attachments, openListClient)
@@ -88,7 +100,7 @@ func main() {
 	imageLibraryService := service.NewImageLibraryService(db)
 
 	h := handler.New(db, authService, proposalService, attachmentService, masterDataService,
-		contactService, exportService, adminService, imageLibraryService)
+		contactService, exportService, adminService, imageLibraryService, settingsService, captchaService)
 	engine := router.New(h, manager, db, cfg)
 
 	server := &http.Server{

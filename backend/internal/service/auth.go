@@ -29,6 +29,14 @@ type LoginLimiter struct {
 }
 
 func NewLoginLimiter(maxAttempts, maxIPAttempts, lockSeconds int) *LoginLimiter {
+	limiter := &LoginLimiter{items: make(map[string]*limitEntry)}
+	limiter.UpdateLimits(maxAttempts, maxIPAttempts, lockSeconds)
+
+	return limiter
+}
+
+// UpdateLimits 系统设置保存后立即调整阈值；清空已有计数，避免旧窗口干扰新规则
+func (l *LoginLimiter) UpdateLimits(maxAttempts, maxIPAttempts, lockSeconds int) {
 	if maxAttempts <= 0 {
 		maxAttempts = 5
 	}
@@ -39,12 +47,13 @@ func NewLoginLimiter(maxAttempts, maxIPAttempts, lockSeconds int) *LoginLimiter 
 		lockSeconds = 900
 	}
 
-	return &LoginLimiter{
-		items:  make(map[string]*limitEntry),
-		max:    maxAttempts,
-		maxIP:  maxIPAttempts,
-		window: time.Duration(lockSeconds) * time.Second,
-	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	l.items = make(map[string]*limitEntry)
+	l.max = maxAttempts
+	l.maxIP = maxIPAttempts
+	l.window = time.Duration(lockSeconds) * time.Second
 }
 
 func (l *LoginLimiter) entry(key string) *limitEntry {

@@ -1,10 +1,11 @@
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Brush, Lock, SwitchButton } from '@element-plus/icons-vue';
 
 import { changePassword } from '@/api/auth';
+import { useSiteStore } from '@/store/site';
 import { useUserStore } from '@/store/user';
 import { resetDynamicRoutes } from '@/router/permission';
 import { clearAppCache } from '@/utils/cache';
@@ -14,9 +15,12 @@ import versionInfo from '@/version.json';
 const route = useRoute();
 const router = useRouter();
 const userStore = useUserStore();
+const site = useSiteStore();
 
 const activeMenu = computed(() => route.path);
 const roleText = computed(() => ROLE_TEXT[userStore.user?.role] || '-');
+
+onMounted(() => site.load());
 
 const passwordVisible = ref(false);
 const submitting = ref(false);
@@ -86,10 +90,10 @@ async function handleCommand(command) {
   <el-container class="layout">
     <el-aside class="aside" width="224px">
       <div class="brand">
-        <div class="brand-mark">PS</div>
+        <div class="brand-mark">{{ site.brandMark }}</div>
         <div class="brand-text">
-          <b>PackSubmit</b>
-          <small>YFPOQC包装方案提交评审系统</small>
+          <b>{{ site.title }}</b>
+          <small v-if="site.subtitle">{{ site.subtitle }}</small>
         </div>
       </div>
 

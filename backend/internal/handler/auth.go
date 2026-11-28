@@ -16,6 +16,18 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
+	if h.Settings.Get().LoginCaptcha {
+		if strings.TrimSpace(input.CaptchaID) == "" || strings.TrimSpace(input.CaptchaCode) == "" {
+			resp.Fail(c, resp.CodeParam, "请输入验证码")
+			return
+		}
+
+		if !h.Captcha.Verify(input.CaptchaID, input.CaptchaCode) {
+			resp.Fail(c, resp.CodeBiz, "验证码错误或已过期")
+			return
+		}
+	}
+
 	session, err := h.Auth.Login(input.Username, input.Password, c.ClientIP())
 	if err != nil {
 		resp.Error(c, err)

@@ -42,6 +42,10 @@ export const downloadSupplierTemplate = () => download('/admin/suppliers/templat
 // ---------------- 图片库 ----------------
 export const getImageLibrary = (params) => request.get('/admin/images', { params });
 
+// ---------------- 系统设置 ----------------
+export const getSystemSettings = () => request.get('/admin/settings');
+export const updateSystemSettings = (data) => request.put('/admin/settings', data);
+
 // ---------------- 零件号 ----------------
 export const getPartPage = (params) => request.get('/admin/parts', { params });
 export const updatePart = (id, data) => request.put(`/admin/parts/${id}`, data);

@@ -8,6 +8,14 @@ export function getProfile() {
   return request.get('/auth/me');
 }
 
+export function getPublicSettings() {
+  return request.get('/public/settings');
+}
+
+export function getCaptcha() {
+  return request.get('/auth/captcha');
+}
+
 export function logout() {
   return request.post('/auth/logout');
 }

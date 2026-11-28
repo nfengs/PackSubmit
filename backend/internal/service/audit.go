@@ -26,6 +26,7 @@ var actionNames = map[string]string{
 	"login":             "登录系统",
 	"logout":            "退出登录",
 	"password_change":   "修改密码",
+	"settings_update":   "更新系统设置",
 	"part_create":       "导入新增零件号",
 	"part_update":       "修改零件号信息",
 	"part_delete":       "删除零件号",

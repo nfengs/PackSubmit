@@ -47,7 +47,7 @@ PackSubmit 把「包装确认单」从邮件 + Excel 往返改造成线上系统
 - 请求/响应一律薄 DTO，禁止直接把 GORM 模型作为入参；
 - 业务错误统一 `{code,message,data}`，未登录 `2001`/无权限 `2002` 对齐 HTTP 401/403，限流 `3002` 对齐 429。
 
-## 三、数据模型（10 张表）
+## 三、数据模型（11 张表）
 
 | 表 | 用途 | 关键约束 |
 | --- | --- | --- |
@@ -61,6 +61,7 @@ PackSubmit 把「包装确认单」从邮件 + Excel 往返改造成线上系统
 | `audit_logs` | 审计日志 | 动作、状态前后值、IP、版本 |
 | `master_logs` | 主数据维护日志 | 客户/供应商 |
 | `part_logs` | 零件号维护日志 | 按供应商 + 零件号查询 |
+| `system_settings` | 站点运行参数 | `setting_key` 主键；未保存项回退配置默认值 |
 
 所有业务表使用 `char(26)` ULID 主键、`created_at/updated_at/deleted_at`，不建物理外键。
 
@@ -68,7 +69,7 @@ PackSubmit 把「包装确认单」从邮件 + Excel 往返改造成线上系统
 
 ### 4.1 认证与权限
 
-- 登录：账号 + 密码 + bcrypt；账号与 IP 双维度限流（5 次 / 20 次，锁定 15 分钟）；
+- 登录：账号 + 密码 + bcrypt；账号与 IP 双维度限流（默认 5 次 / 20 次，锁定 15 分钟，可在「系统设置」调整）；可开启 4 位图形验证码（5 分钟一次有效）；
 - JWT：access 120 分钟、refresh 8 小时；刷新时旧 token 拉黑；
 - `token_version`：改密/重置密码/禁用账号后旧 token 全部失效；
 - 退出登录拉黑当前 token；
@@ -85,7 +86,7 @@ PackSubmit 把「包装确认单」从邮件 + Excel 往返改造成线上系统
 | 归档 | - | - | ✓ | - |
 | 导出 | ✓ | ✓ | ✓ | ✓ |
 | 联系人维护 | ✓ | - | ✓ | - |
-| 主数据/用户/报表/审计 | - | - | ✓ | - |
+| 主数据/用户/报表/审计/系统设置 | - | - | ✓ | - |
 
 ### 4.2 包装方案
 
@@ -144,7 +145,16 @@ PackSubmit 把「包装确认单」从邮件 + Excel 往返改造成线上系统
 - 容器 `packsubmit` 仅监听 `127.0.0.1:8090`，接入 `swag-net`；
 - SWAG 站点配置：`/root/swag/config/nginx/site-confs/package.msign.cn.conf`；
 - 数据库：腾讯云 CDB `pack_submit`，凭据只在服务器 `.env`（600）；
-- 更新：构建前端 dist + linux/amd64 二进制 → 上传 → `docker compose up -d --build`。
+- 更新：构建前端 dist + linux/amd64 二进制 → 上传 → `docker compose up -d --build`；
+- 含新迁移时，容器启动后执行 `docker exec packsubmit ./packsubmit -config configs/config.yaml -migrate` 并重启容器。
+
+### 4.9 系统设置
+
+- 入口：系统管理 → 系统设置（`settings:manage`，仅管理员）；
+- 站点信息：网站标题、系统全称、品牌标识，联动侧边栏、登录页、使用教程与浏览器标题；
+- 登录安全：图形验证码开关、账号失败上限、同 IP 失败上限、锁定时长；
+- 参数存 `system_settings`（键值表），未保存项回退 `config.yaml` / `PS_LOGIN_*` 默认值；保存后进程内缓存与登录限流立即更新，无需重启；
+- 验证码由后端纯 Go 生成（120×40 位图放大 2 倍），一次校验即作废，5 分钟过期。
 
 ## 五、关键业务规则
 

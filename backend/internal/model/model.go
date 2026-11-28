@@ -271,3 +271,12 @@ type PartLog struct {
 }
 
 func (PartLog) TableName() string { return "part_logs" }
+
+// SystemSetting 站点运行参数（键值存储，未写入的项回退到配置文件默认值）
+type SystemSetting struct {
+	Key       string    `gorm:"column:setting_key;primaryKey;size:64" json:"key"`
+	Value     string    `gorm:"type:text;not null" json:"value"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+func (SystemSetting) TableName() string { return "system_settings" }

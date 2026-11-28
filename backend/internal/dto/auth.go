@@ -7,8 +7,10 @@ import (
 
 // LoginInput 登录入参
 type LoginInput struct {
-	Username string `json:"username" binding:"required,max=50"`
-	Password string `json:"password" binding:"required,max=72"`
+	Username    string `json:"username" binding:"required,max=50"`
+	Password    string `json:"password" binding:"required,max=72"`
+	CaptchaID   string `json:"captcha_id" binding:"max=64"`
+	CaptchaCode string `json:"captcha_code" binding:"max=16"`
 }
 
 // PasswordInput 自助修改密码入参（复杂度由 PasswordPolicy 统一校验）

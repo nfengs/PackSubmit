@@ -1,5 +1,8 @@
 <script setup>
 import versionInfo from '@/version.json';
+import { useSiteStore } from '@/store/site';
+
+const site = useSiteStore();
 
 const shots = {
   login: '/tutorial/01-login.png',
@@ -26,7 +29,7 @@ const toc = [
   <div class="tutorial-page">
     <div class="tutorial-hero">
       <div>
-        <h2>PackSubmit 用户使用教程</h2>
+        <h2>{{ site.title }} 用户使用教程</h2>
         <p>面向包装方案填报与查询用户，从登录、填报到导出确认单。管理员配置功能不在本教程范围。</p>
       </div>
       <el-tag type="info" effect="plain">前端 v{{ versionInfo.version }}</el-tag>
